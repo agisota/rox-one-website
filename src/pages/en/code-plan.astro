@@ -1,0 +1,235 @@
+---
+import '../../styles/global.css'
+import { NAV } from '../../lib/release'
+
+const plans = [
+    {
+        name: 'Open',
+        tagline: 'Solo · OSS',
+        price: { unit: 'free', period: '' },
+        bullets: [
+            'All three desktop builds (mac · linux · win)',
+            'Bring your own API key',
+            'Local-only sessions and storage',
+            'Community via GitHub Discussions',
+        ],
+        cta: { label: 'Download', href: '/en/#download' },
+        recommended: false,
+    },
+    {
+        name: 'Code Pro',
+        tagline: 'Solo · subscription',
+        price: { unit: 'from $20', period: '/ month' },
+        bullets: [
+            'Bundled credits for Claude Opus / Sonnet',
+            'Auto-update feed and signed builds',
+            'Cloud sync of sessions across devices',
+            '24-hour email support',
+        ],
+        cta: { label: 'Start trial', href: 'https://app.rox.one/login?intent=trial&plan=pro' },
+        recommended: true,
+    },
+    {
+        name: 'Code Teams',
+        tagline: 'Small org',
+        price: { unit: 'from $40', period: '/ seat / month' },
+        bullets: [
+            'Workspace with shared skill-packs and source-set',
+            'Audit log and role-based access',
+            'SSO (Google / Microsoft / SAML)',
+            'Pooled credits, org-level billing',
+        ],
+        cta: { label: 'Create workspace', href: 'https://app.rox.one/login?intent=create-workspace&plan=teams' },
+        recommended: false,
+    },
+    {
+        name: 'Code Enterprise',
+        tagline: 'Deep deploy',
+        price: { unit: 'custom', period: '' },
+        bullets: [
+            'Self-hosted / on-prem control plane',
+            'Private model gateway · BYOK for GPU clusters',
+            'SOC 2, HIPAA BAA, DPA',
+            'Dedicated SE, SLA, named support engineer',
+        ],
+        cta: { label: 'Contact sales', href: '/en/for-teams' },
+        recommended: false,
+    },
+] as const
+
+type CellValue = 'o' | '—' | '$' | string
+interface MatrixRow { label: string; open: CellValue; pro: CellValue; teams: CellValue; enterprise: CellValue }
+
+const matrix: { section: string; rows: MatrixRow[] }[] = [
+    {
+        section: 'Builds',
+        rows: [
+            { label: 'Desktop for mac / linux / win', open: 'o', pro: 'o', teams: 'o', enterprise: 'o' },
+            { label: 'Auto-update feed', open: '—', pro: 'o', teams: 'o', enterprise: 'o' },
+            { label: 'Signed / notarized builds', open: '—', pro: 'o', teams: 'o', enterprise: 'o' },
+        ],
+    },
+    {
+        section: 'Models & credits',
+        rows: [
+            { label: 'Bring your own API key', open: 'o', pro: 'o', teams: 'o', enterprise: 'o' },
+            { label: 'Free Rox-1 model', open: 'o', pro: 'o', teams: 'o', enterprise: 'o' },
+            { label: 'Bundled credits (Claude / GPT)', open: '—', pro: 'o', teams: 'o', enterprise: 'custom' },
+            { label: 'Pooled credits for team', open: '—', pro: '—', teams: 'o', enterprise: 'o' },
+            { label: 'Private model gateway (BYO upstream)', open: '—', pro: '—', teams: '—', enterprise: 'o' },
+        ],
+    },
+    {
+        section: 'Team',
+        rows: [
+            { label: 'Sessions & skill-packs', open: 'local', pro: 'cloud sync', teams: 'shared', enterprise: 'shared' },
+            { label: 'Workspaces / source-set', open: '—', pro: '—', teams: 'o', enterprise: 'o' },
+            { label: 'SSO (Google / Microsoft / SAML)', open: '—', pro: '—', teams: 'o', enterprise: 'o' },
+            { label: 'Role-based access (RBAC)', open: '—', pro: '—', teams: 'o', enterprise: 'o' },
+            { label: 'Per-seat billing', open: '—', pro: '—', teams: 'o', enterprise: 'o' },
+        ],
+    },
+    {
+        section: 'Compliance & perimeter',
+        rows: [
+            { label: 'Audit log', open: '—', pro: '—', teams: 'basic', enterprise: 'extended' },
+            { label: 'SOC 2 / HIPAA / DPA', open: '—', pro: '—', teams: '—', enterprise: 'on request' },
+            { label: 'Self-hosted control plane', open: '—', pro: '—', teams: '—', enterprise: 'o' },
+            { label: 'On-prem / air-gapped', open: '—', pro: '—', teams: '—', enterprise: 'o' },
+        ],
+    },
+    {
+        section: 'Support',
+        rows: [
+            { label: 'Community (GitHub Discussions)', open: 'o', pro: 'o', teams: 'o', enterprise: 'o' },
+            { label: 'Email support', open: '—', pro: '24h', teams: '12h', enterprise: 'named SE' },
+            { label: 'SLA with financial penalties', open: '—', pro: '—', teams: '—', enterprise: '99.9–99.95%' },
+            { label: 'Migration from Copilot / Cursor / Cody', open: '—', pro: '—', teams: '—', enterprise: 'o' },
+        ],
+    },
+]
+---
+
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#08090C" />
+        <title>Code Plan — ROX.ONE</title>
+        <meta
+            name="description"
+            content="ROX.ONE pricing: Open, Code Pro, Code Teams, Code Enterprise. From free desktop to self-hosted on-prem."
+        />
+        <link rel="canonical" href="https://rox.one/en/code-plan/" />
+        <link rel="alternate" hreflang="ru" href="https://rox.one/code-plan/" />
+        <link rel="alternate" hreflang="en" href="https://rox.one/en/code-plan/" />
+        <link rel="alternate" hreflang="x-default" href="https://rox.one/code-plan/" />
+        <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    </head>
+    <body>
+        <a href="#main" class="skip-link">Skip to content</a>
+
+        <nav class="site-nav" aria-label="Site navigation">
+            <a href={NAV.signIn} class="site-nav-link" target="_blank" rel="noreferrer">
+                <span>SIGN IN</span>
+            </a>
+            <a href="/en/changelog" class="site-nav-link"><span>CHANGELOG</span></a>
+            <a href="/en/code-plan" class="site-nav-link site-nav-link-current"><span>CODE PLAN</span></a>
+            <a href="/en/for-teams" class="site-nav-link"><span>FOR TEAMS</span></a>
+        </nav>
+
+        <main id="main" class="doc-page">
+            <header class="doc-hero">
+                <p class="doc-eyebrow">CODE PLAN</p>
+                <h1 class="doc-title">One product, four ways to deploy it.</h1>
+                <p class="doc-lede">
+                    From free desktop with your own key to on-prem deploy with
+                    your own model gateway. As much ROX.ONE as you need.
+                </p>
+            </header>
+
+            <section class="plan-grid" aria-label="Pricing plans">
+                {plans.map((plan) => (
+                    <article class={`plan-card ${plan.recommended ? 'plan-card-recommended' : ''}`}>
+                        {plan.recommended && (
+                            <span class="plan-recommended-badge" aria-hidden="true">recommended</span>
+                        )}
+                        <header class="plan-header">
+                            <h2 class="plan-name">{plan.name}</h2>
+                            <p class="plan-tagline">{plan.tagline}</p>
+                        </header>
+                        <p class="plan-price">
+                            <span class="plan-price-unit">{plan.price.unit}</span>
+                            {plan.price.period && (
+                                <span class="plan-price-period">{plan.price.period}</span>
+                            )}
+                        </p>
+                        <ul class="plan-bullets">
+                            {plan.bullets.map((bullet) => <li>{bullet}</li>)}
+                        </ul>
+                        <a class="plan-cta" href={plan.cta.href}>
+                            {plan.cta.label} <span aria-hidden>→</span>
+                        </a>
+                    </article>
+                ))}
+            </section>
+
+            <p class="plan-pricing-note">
+                Prices are early-access. A final billing page lands with the public launch.
+            </p>
+
+            <section class="plan-matrix-wrap" aria-label="Plan comparison">
+                <header class="enterprise-section-anchor">
+                    <h2 class="doc-section-title">What's included in each plan</h2>
+                    <p class="doc-section-lede">
+                        Transparent. No fine-print "commercial use" footnotes.
+                    </p>
+                </header>
+
+                <div class="plan-matrix-scroll">
+                    <table class="plan-matrix">
+                        <thead>
+                            <tr>
+                                <th scope="col" class="plan-matrix-feature">Feature</th>
+                                <th scope="col">Open</th>
+                                <th scope="col" class="plan-matrix-recommended">Code Pro</th>
+                                <th scope="col">Code Teams</th>
+                                <th scope="col">Code Enterprise</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {matrix.map((sec) => (
+                                <>
+                                    <tr class="plan-matrix-section">
+                                        <th colspan="5" scope="colgroup">{sec.section}</th>
+                                    </tr>
+                                    {sec.rows.map((row) => (
+                                        <tr>
+                                            <th scope="row" class="plan-matrix-feature">{row.label}</th>
+                                            <td class={`cell cell-${row.open}`}>{row.open}</td>
+                                            <td class={`cell cell-${row.pro} plan-matrix-recommended`}>{row.pro}</td>
+                                            <td class={`cell cell-${row.teams}`}>{row.teams}</td>
+                                            <td class={`cell cell-${row.enterprise}`}>{row.enterprise}</td>
+                                        </tr>
+                                    ))}
+                                </>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+
+                <p class="plan-matrix-legend">
+                    <span class="cell-o">o</span> included ·
+                    <span class="cell--">—</span> not included ·
+                    <span>text</span> tier qualifier
+                </p>
+            </section>
+
+            <footer class="doc-footer">
+                <a href="/en/" class="doc-back">← home</a>
+            </footer>
+        </main>
+    </body>
+</html>

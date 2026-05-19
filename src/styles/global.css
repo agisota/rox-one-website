@@ -32,15 +32,17 @@ html, body {
     color: var(--fg);
     margin: 0;
     font-family: var(--font-sans);
-    overflow: hidden;
-    height: 100%;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }
 
+/* Splash pages (/, /en/) explicitly opt into a viewport-locked, no-scroll
+   composition via this class on html + body. Doc pages (/changelog,
+   /code-plan, /for-teams) don't set it — they scroll normally. */
 .splash-locked {
     overflow: hidden;
     overscroll-behavior: none;
+    height: 100%;
 }
 
 /* Atmospheric backdrop layers — pure CSS, no JS. */
@@ -137,44 +139,86 @@ html, body {
     margin-left: 0.35em;
 }
 
+/* Platform download row — redesigned to feel half the visual weight
+   of the previous version. Icons drop from 28→14px; padding tightens;
+   label dims further at rest; gap doubles so the trio reads as three
+   discrete pinpoints rather than a buttoned-up cluster. Hit area stays
+   ≥44×44 via min-width/height so the perceived-small target is still
+   tap-friendly. transform on hover gives the micro-bounce that
+   factory.ai's nav uses — easing matches the rest of the page. */
 .dl-platforms {
     display: flex;
-    gap: 2.5rem;
+    gap: 5rem;
     align-items: flex-start;
     justify-content: center;
+}
+@media (max-width: 480px) {
+    .dl-platforms {
+        gap: 3rem;
+    }
 }
 
 .dl-platform {
     display: inline-flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 0.75rem;
+    gap: 0.55rem;
+    padding: 0.5rem 0.6rem;
     min-width: 44px;
     min-height: 44px;
-    color: rgba(245, 244, 239, 0.4);
+    color: rgba(245, 244, 239, 0.32);
     text-decoration: none;
-    transition: color 0.3s;
+    transition:
+        color 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+        letter-spacing 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .dl-icon {
-    width: 28px;
-    height: 28px;
+    width: 14px;
+    height: 14px;
     fill: currentColor;
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .dl-platform-label {
-    font-size: 0.66rem;
-    letter-spacing: 0.18em;
+    font-size: 0.58rem;
+    letter-spacing: 0.22em;
     text-transform: uppercase;
 }
 
+/* Trust metadata under each platform — size + SHA-256 short. Lives below
+   the label, opacity 0 by default, fades in on hover/focus. Keeps the rest
+   composition compact while still surfacing the data on intent. */
+.dl-platform-meta {
+    margin-top: 0.15rem;
+    font-size: 0.5rem;
+    letter-spacing: 0.06em;
+    color: rgba(245, 244, 239, 0.32);
+    font-variant-numeric: tabular-nums;
+    opacity: 0;
+    transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    white-space: nowrap;
+}
+.dl-platform:hover .dl-platform-meta,
+.dl-platform:focus-visible .dl-platform-meta {
+    opacity: 1;
+}
+.dl-platform-active .dl-platform-meta {
+    opacity: 0.7;
+}
+
 .dl-platform:hover {
-    color: rgba(245, 244, 239, 0.85);
+    color: rgba(245, 244, 239, 0.9);
+    transform: translateY(-1px);
+    letter-spacing: 0.005em;
+}
+.dl-platform:hover .dl-icon {
+    transform: scale(1.08);
 }
 
 .dl-platform-active {
-    color: rgba(245, 244, 239, 0.7);
+    color: rgba(245, 244, 239, 0.6);
 }
 
 .dl-platform-active:hover {
@@ -199,36 +243,75 @@ html, body {
     letter-spacing: 0.36em;
 }
 
-/* Live-pill — version + stars in the corner. */
-.live-pill {
+/* Top-right site navigation. Four links in small-caps with generous
+   letter-spacing — same vocab as .dl-platform-label so the whole page
+   reads in one type system. Each link has a hairline underline that
+   widens on hover (subtle tradwise — no bg fills, no boxes). Mobile
+   stacks them vertically with reduced spacing.
+   Position: fixed top-right. Z-index 30 keeps it under overlays
+   (info=50, cmdk=60) but above the canvas (z-index 0). */
+.site-nav {
     position: fixed;
-    bottom: 1.5rem;
-    right: 1.5rem;
-    display: inline-flex;
+    top: 1.5rem;
+    right: 1.75rem;
+    z-index: 30;
+    display: flex;
     align-items: center;
-    gap: 0.4rem;
-    padding: 0.35rem 0.7rem;
-    color: rgba(245, 244, 239, 0.5);
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    border-radius: 999px;
-    font-size: 0.7rem;
-    letter-spacing: 0.08em;
+    gap: 2rem;
+}
+
+.site-nav-link {
+    position: relative;
+    padding: 0.4rem 0.1rem;
+    color: rgba(245, 244, 239, 0.4);
     text-decoration: none;
-    transition: color 0.3s, background 0.3s;
+    font-size: 0.66rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    transition:
+        color 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+        letter-spacing 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.live-pill:hover {
-    color: rgba(245, 244, 239, 0.85);
-    background: rgba(255, 255, 255, 0.06);
+.site-nav-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 100%;
+    bottom: 0.15rem;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.5;
+    transition: right 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.live-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #3adc9e;
-    box-shadow: 0 0 8px rgba(58, 220, 158, 0.6);
+.site-nav-link:hover {
+    color: rgba(245, 244, 239, 0.95);
+    letter-spacing: 0.26em;
+}
+
+.site-nav-link:hover::after {
+    right: 0;
+}
+
+.site-nav-link:focus-visible {
+    outline: 1px solid rgba(94, 255, 176, 0.85);
+    outline-offset: 4px;
+}
+
+@media (max-width: 640px) {
+    .site-nav {
+        top: 1rem;
+        right: 1rem;
+        gap: 1.1rem;
+    }
+    .site-nav-link {
+        font-size: 0.58rem;
+        letter-spacing: 0.18em;
+    }
+    .site-nav-link:hover {
+        letter-spacing: 0.22em;
+    }
 }
 
 /* Entrance animations. */
@@ -460,73 +543,720 @@ html, body {
     to { opacity: 0; }
 }
 
-/* Changelog list. */
-.changelog-page {
-    overflow-y: auto;
-    height: 100vh;
-    padding: 6vh 6vw 12vh;
-    color: rgba(245, 244, 239, 0.8);
+/* ----------------------------------------------------------------
+   Doc-page system. Shared by /changelog, /code-plan, /for-teams.
+   Same dark canvas as the splash; scrollable. Type rhythm built on
+   one column-width (min 0 / max 64rem). Hero, body, footer use the
+   same vertical padding so transitions between pages don't bounce.
+   No client JS — all CSS, all static.
+   ---------------------------------------------------------------- */
+.doc-page {
+    min-height: 100vh;
+    max-width: 64rem;
+    margin: 0 auto;
+    padding: 8vh 6vw 14vh;
+    color: rgba(245, 244, 239, 0.85);
     background:
         radial-gradient(circle at 50% 0%, rgba(255, 213, 165, 0.04), transparent 50%),
         var(--color-bg);
 }
-.changelog-page h1 {
-    font-size: clamp(2rem, 5vw, 3.5rem);
-    letter-spacing: -0.04em;
-    margin-bottom: 0.5rem;
-    color: var(--fg);
+
+.doc-hero {
+    margin-bottom: 5rem;
 }
-.changelog-page .changelog-intro {
-    margin-bottom: 3rem;
+
+.doc-eyebrow {
+    color: rgba(245, 244, 239, 0.4);
+    font-size: 0.66rem;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+}
+
+.doc-title {
+    font-size: clamp(2.2rem, 5.5vw, 3.8rem);
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    margin: 0 0 1.25rem;
+    color: var(--fg);
+    font-weight: 380;
+}
+
+.doc-lede {
+    max-width: 38rem;
+    color: rgba(245, 244, 239, 0.6);
+    font-size: 1.05rem;
+    line-height: 1.55;
+    margin: 0;
+}
+
+.doc-inline-link {
+    color: rgba(94, 255, 176, 0.85);
+    text-decoration: none;
+}
+.doc-inline-link:hover {
+    text-decoration: underline;
+}
+
+.doc-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 2rem;
+    align-items: center;
+}
+
+.doc-cta-primary {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.65rem 1.2rem;
+    color: var(--color-bg);
+    background: rgba(245, 244, 239, 0.95);
+    text-decoration: none;
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    border-radius: 2px;
+    transition: background 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.doc-cta-primary:hover {
+    background: var(--fg);
+    transform: translateY(-1px);
+}
+
+.doc-cta-secondary {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.65rem 1.2rem;
+    color: rgba(245, 244, 239, 0.7);
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    text-decoration: none;
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    border-radius: 2px;
+    transition: color 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                border-color 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.doc-cta-secondary:hover {
+    color: var(--fg);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.doc-footer {
+    margin-top: 6rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.doc-back {
+    color: rgba(245, 244, 239, 0.5);
+    text-decoration: none;
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    transition: color 0.35s, letter-spacing 0.35s;
+}
+.doc-back:hover {
+    color: var(--fg);
+    letter-spacing: 0.26em;
+}
+
+/* No overflow override needed — doc pages don't carry .splash-locked,
+   so html/body keep their natural document scroll. Kept this comment
+   instead of the legacy :has() workaround to flag the intent. */
+
+/* Mark the current nav link with a steady underline. */
+.site-nav-link-current {
+    color: rgba(245, 244, 239, 0.85);
+}
+.site-nav-link-current::after {
+    right: 0;
+    opacity: 0.65;
+}
+
+/* ---------------- Changelog ---------------- */
+.changelog-empty {
     color: rgba(245, 244, 239, 0.45);
     font-size: 0.9rem;
 }
+.changelog-list {
+    margin-top: 2rem;
+}
 .changelog-entry {
-    margin: 0 0 2.5rem;
-    padding: 0 0 2rem;
-    border-bottom: 1px dashed rgba(255, 255, 255, 0.06);
+    display: grid;
+    grid-template-columns: 12rem 1fr;
+    gap: 2.5rem;
+    padding: 2rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
 }
 .changelog-entry:last-child { border-bottom: none; }
-.changelog-entry h2 {
-    font-size: 1.4rem;
-    letter-spacing: -0.02em;
-    margin-bottom: 0.25rem;
-    color: var(--fg);
+@media (max-width: 720px) {
+    .changelog-entry {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+    }
 }
-.changelog-entry h2 a {
+.changelog-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+.changelog-tag {
+    color: rgba(94, 255, 176, 0.75);
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    font-variant-numeric: tabular-nums;
+}
+.changelog-date {
+    color: rgba(245, 244, 239, 0.4);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+}
+.changelog-title {
+    font-size: 1.3rem;
+    letter-spacing: -0.02em;
+    margin: 0 0 0.75rem;
+    color: var(--fg);
+    font-weight: 400;
+}
+.changelog-title a {
     color: inherit;
     text-decoration: none;
+    transition: color 0.3s;
 }
-.changelog-entry h2 a:hover { color: rgba(94, 255, 176, 0.85); }
-.changelog-meta {
-    color: rgba(245, 244, 239, 0.35);
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    margin-bottom: 0.75rem;
+.changelog-title a:hover {
+    color: rgba(94, 255, 176, 0.85);
 }
 .changelog-body {
     color: rgba(245, 244, 239, 0.65);
-    font-size: 0.9rem;
-    line-height: 1.55;
+    font-size: 0.92rem;
+    line-height: 1.6;
     white-space: pre-wrap;
 }
-.changelog-back {
-    display: inline-block;
-    margin-top: 2rem;
+
+/* Curated release card — replaces raw GitHub body dump. Renders Highlights
+   list + PR pills + Contributors + a single full-notes link. */
+.changelog-card {
+    /* Card lives inside the existing 2-column grid; no extra background. */
+}
+.changelog-sublabel {
+    color: rgba(245, 244, 239, 0.4);
+    font-size: 0.65rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    margin: 1.25rem 0 0.5rem;
+}
+.changelog-highlights {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.changelog-highlights li {
+    position: relative;
+    padding: 0.35rem 0 0.35rem 1rem;
+    color: rgba(245, 244, 239, 0.78);
+    font-size: 0.92rem;
+    line-height: 1.55;
+}
+.changelog-highlights li::before {
+    content: '·';
+    position: absolute;
+    left: 0.15rem;
+    color: rgba(94, 255, 176, 0.5);
+    font-weight: 700;
+}
+.changelog-body-fallback {
+    color: rgba(245, 244, 239, 0.65);
+    font-size: 0.9rem;
+    line-height: 1.55;
+    margin: 0.5rem 0;
+}
+.changelog-prs {
+    color: rgba(245, 244, 239, 0.55);
+    font-size: 0.78rem;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+    margin: 0;
+}
+.changelog-prs a {
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    transition: color 0.3s, border-color 0.3s;
+}
+.changelog-prs a:hover {
+    color: rgba(94, 255, 176, 0.85);
+    border-color: rgba(94, 255, 176, 0.5);
+}
+.changelog-contributors {
+    color: rgba(245, 244, 239, 0.55);
+    font-size: 0.85rem;
+    margin: 0;
+}
+.changelog-contributors a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.3s;
+}
+.changelog-contributors a:hover {
+    color: rgba(94, 255, 176, 0.85);
+}
+.changelog-footer-link {
+    margin: 1.5rem 0 0;
+    font-size: 0.8rem;
+}
+.changelog-footer-link a {
     color: rgba(245, 244, 239, 0.5);
     text-decoration: none;
-    font-size: 0.8rem;
     letter-spacing: 0.12em;
     text-transform: uppercase;
+    transition: color 0.3s;
 }
-.changelog-back:hover { color: var(--fg); }
+.changelog-footer-link a:hover {
+    color: var(--fg);
+}
 
-/* Allow scrolling on changelog page — overrides splash-locked. */
-body:has(.changelog-page) {
-    overflow: auto;
+/* ---------------- Code Plan ---------------- */
+.plan-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 1.25rem;
+    margin-top: 1rem;
 }
-html:has(.changelog-page) {
-    overflow: auto;
+
+.plan-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 2rem 1.75rem 1.75rem;
+    background: rgba(255, 255, 255, 0.015);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 4px;
+    transition: border-color 0.35s, transform 0.35s, background 0.35s;
+}
+.plan-card:hover {
+    border-color: rgba(255, 255, 255, 0.16);
+    transform: translateY(-2px);
+}
+
+.plan-card-recommended {
+    border-color: rgba(94, 255, 176, 0.32);
+    background: rgba(94, 255, 176, 0.015);
+}
+.plan-card-recommended:hover {
+    border-color: rgba(94, 255, 176, 0.55);
+}
+
+.plan-recommended-badge {
+    position: absolute;
+    top: -0.6rem;
+    left: 1.5rem;
+    padding: 0.15rem 0.55rem;
+    background: var(--color-bg);
+    color: rgba(94, 255, 176, 0.85);
+    font-size: 0.55rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+}
+
+.plan-header {
+    margin-bottom: 1.25rem;
+}
+.plan-name {
+    font-size: 1.15rem;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--fg);
+    font-weight: 450;
+}
+.plan-tagline {
+    color: rgba(245, 244, 239, 0.4);
+    font-size: 0.7rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    margin: 0.35rem 0 0;
+}
+
+.plan-price {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    margin: 0 0 1.5rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.06);
+    font-weight: 300;
+}
+.plan-card-recommended .plan-price-unit {
+    color: rgba(94, 255, 176, 0.85);
+}
+.plan-price-unit {
+    color: var(--fg);
+    font-size: 1.4rem;
+    letter-spacing: -0.01em;
+}
+.plan-price-period {
+    color: rgba(245, 244, 239, 0.45);
+    font-size: 0.78rem;
+}
+
+.plan-bullets {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 2rem;
+    flex: 1;
+}
+.plan-bullets li {
+    position: relative;
+    padding: 0.45rem 0 0.45rem 1.25rem;
+    color: rgba(245, 244, 239, 0.7);
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+.plan-bullets li::before {
+    content: '·';
+    position: absolute;
+    left: 0.3rem;
+    color: rgba(94, 255, 176, 0.55);
+    font-weight: 700;
+}
+
+.plan-cta {
+    align-self: stretch;
+    text-align: center;
+    padding: 0.65rem 0.75rem;
+    color: rgba(245, 244, 239, 0.85);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    text-decoration: none;
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    transition: background 0.35s, border-color 0.35s, color 0.35s;
+}
+.plan-cta:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.2);
+    color: var(--fg);
+}
+.plan-card-recommended .plan-cta {
+    background: rgba(94, 255, 176, 0.12);
+    border-color: rgba(94, 255, 176, 0.45);
+    color: rgba(94, 255, 176, 0.95);
+}
+.plan-card-recommended .plan-cta:hover {
+    background: rgba(94, 255, 176, 0.18);
+    border-color: rgba(94, 255, 176, 0.7);
+}
+
+.plan-pricing-note {
+    margin: 1.25rem 0 0;
+    color: rgba(245, 244, 239, 0.4);
+    font-size: 0.78rem;
+    text-align: center;
+}
+
+/* Comparison matrix — sits below the tier cards. Horizontal scroll on
+   narrow viewports to preserve table semantics. */
+.plan-matrix-wrap {
+    margin-top: 4rem;
+}
+.plan-matrix-scroll {
+    overflow-x: auto;
+    margin-top: 1.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.015);
+}
+.plan-matrix {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    min-width: 40rem;
+}
+.plan-matrix th,
+.plan-matrix td {
+    padding: 0.65rem 1rem;
+    text-align: center;
+    color: rgba(245, 244, 239, 0.78);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    font-weight: 400;
+    vertical-align: middle;
+}
+.plan-matrix thead th {
+    color: rgba(245, 244, 239, 0.95);
+    font-size: 0.75rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.02);
+}
+.plan-matrix-feature {
+    text-align: left;
+    font-weight: 400;
+    color: rgba(245, 244, 239, 0.85);
+}
+.plan-matrix-section th {
+    text-align: left;
+    color: rgba(245, 244, 239, 0.5);
+    font-size: 0.6rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    padding-top: 1.25rem;
+    background: transparent;
+    border-bottom: none;
+}
+.plan-matrix-recommended {
+    background: rgba(94, 255, 176, 0.04);
+    border-left: 1px solid rgba(94, 255, 176, 0.18);
+    border-right: 1px solid rgba(94, 255, 176, 0.18);
+}
+.plan-matrix .cell {
+    font-variant-numeric: tabular-nums;
+}
+.plan-matrix .cell-o {
+    color: rgba(94, 255, 176, 0.85);
+    font-weight: 500;
+}
+.plan-matrix .cell\\-\\- {
+    color: rgba(245, 244, 239, 0.25);
+}
+.plan-matrix-legend {
+    margin: 1.25rem 0 0;
+    color: rgba(245, 244, 239, 0.45);
+    font-size: 0.78rem;
+    text-align: center;
+}
+.plan-matrix-legend .cell-o {
+    color: rgba(94, 255, 176, 0.85);
+    margin: 0 0.3em;
+}
+.plan-matrix-legend .cell-\\- {
+    color: rgba(245, 244, 239, 0.4);
+    margin: 0 0.3em;
+}
+
+/* ---------------- For Teams ---------------- */
+.enterprise-sections {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+    gap: 1.5rem;
+    margin-top: 1rem;
+}
+.enterprise-section {
+    padding: 2rem 1.75rem 1.75rem;
+    background: rgba(255, 255, 255, 0.015);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 4px;
+    transition: border-color 0.35s, transform 0.35s;
+}
+.enterprise-section:hover {
+    border-color: rgba(255, 255, 255, 0.14);
+    transform: translateY(-2px);
+}
+.enterprise-section-header {
+    margin-bottom: 1.25rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.06);
+}
+.enterprise-section-title {
+    font-size: 1.1rem;
+    letter-spacing: -0.01em;
+    margin: 0 0 0.6rem;
+    color: var(--fg);
+    font-weight: 450;
+}
+.enterprise-section-lede {
+    color: rgba(245, 244, 239, 0.55);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    margin: 0;
+}
+.enterprise-section-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.enterprise-section-list li {
+    position: relative;
+    padding: 0.5rem 0 0.5rem 1.25rem;
+    color: rgba(245, 244, 239, 0.7);
+    font-size: 0.88rem;
+    line-height: 1.55;
+}
+.enterprise-section-list li::before {
+    content: '·';
+    position: absolute;
+    left: 0.3rem;
+    color: rgba(94, 255, 176, 0.55);
+    font-weight: 700;
+}
+
+.enterprise-callout {
+    margin-top: 4rem;
+    padding: 2.5rem 2rem;
+    background:
+        radial-gradient(circle at 50% 0%, rgba(94, 255, 176, 0.04), transparent 60%),
+        rgba(255, 255, 255, 0.015);
+    border: 1px solid rgba(94, 255, 176, 0.18);
+    border-radius: 4px;
+    text-align: center;
+}
+.enterprise-callout h2 {
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+    margin: 0 0 0.75rem;
+    color: var(--fg);
+    font-weight: 400;
+}
+.enterprise-callout p {
+    max-width: 36rem;
+    margin: 0 auto 1.5rem;
+    color: rgba(245, 244, 239, 0.65);
+    font-size: 0.9rem;
+    line-height: 1.55;
+}
+
+/* Deployment modes — three cards above the capability buckets. Lives on
+   /for-teams; gives B2B buyers a decision tree at the top of the page
+   before reading the bullets. */
+.enterprise-deployment {
+    margin-top: 4rem;
+    margin-bottom: 4rem;
+}
+.enterprise-section-anchor {
+    margin-bottom: 2rem;
+}
+.doc-section-title {
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+    margin: 0 0 0.5rem;
+    color: var(--fg);
+    font-weight: 450;
+}
+.doc-section-lede {
+    color: rgba(245, 244, 239, 0.55);
+    font-size: 0.9rem;
+    line-height: 1.55;
+    max-width: 40rem;
+    margin: 0;
+}
+.deployment-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 1.25rem;
+    margin-top: 1.5rem;
+}
+.deployment-card {
+    position: relative;
+    padding: 1.75rem 1.5rem;
+    background: rgba(255, 255, 255, 0.015);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 4px;
+    transition: border-color 0.35s, transform 0.35s;
+}
+.deployment-card:hover {
+    border-color: rgba(255, 255, 255, 0.16);
+    transform: translateY(-2px);
+}
+.deployment-card-recommended {
+    border-color: rgba(94, 255, 176, 0.32);
+}
+.deployment-card-recommended:hover {
+    border-color: rgba(94, 255, 176, 0.55);
+}
+.deployment-recommended-badge {
+    position: absolute;
+    top: -0.55rem;
+    left: 1.25rem;
+    padding: 0.15rem 0.55rem;
+    background: var(--color-bg);
+    color: rgba(94, 255, 176, 0.85);
+    font-size: 0.55rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+}
+.deployment-name {
+    font-size: 1.05rem;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--fg);
+    font-weight: 450;
+}
+.deployment-tagline {
+    color: rgba(245, 244, 239, 0.5);
+    font-size: 0.78rem;
+    line-height: 1.45;
+    margin: 0.4rem 0 1rem;
+}
+.deployment-bullets {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.deployment-bullets li {
+    position: relative;
+    padding: 0.4rem 0 0.4rem 1rem;
+    color: rgba(245, 244, 239, 0.7);
+    font-size: 0.82rem;
+    line-height: 1.45;
+}
+.deployment-bullets li::before {
+    content: '·';
+    position: absolute;
+    left: 0.15rem;
+    color: rgba(94, 255, 176, 0.5);
+    font-weight: 700;
+}
+
+/* Status markers next to enterprise bullets — ① ② etc. with semantic colors. */
+.status-marker {
+    margin-left: 0.4em;
+    font-size: 0.65em;
+    vertical-align: super;
+    letter-spacing: 0;
+    font-weight: 600;
+    cursor: help;
+}
+.status-marker.status-available  { color: rgba(94, 255, 176, 0.85); }
+.status-marker.status-planned    { color: rgba(255, 213, 165, 0.75); }
+.status-marker.status-on_request { color: rgba(140, 200, 255, 0.7); }
+.status-marker.status-cloud_only { color: rgba(255, 200, 140, 0.7); }
+.status-marker.status-enterprise { color: rgba(220, 180, 255, 0.7); }
+
+.enterprise-section-list li {
+    /* Override default — allow flex space for status marker */
+    display: block;
+}
+
+.status-legend {
+    margin-top: 3rem;
+    padding: 2rem 1.75rem;
+    background: rgba(255, 255, 255, 0.015);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 4px;
+}
+.status-legend-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+    gap: 0.75rem 1.5rem;
+    margin: 1rem 0 0;
+}
+.status-legend-list > div {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+}
+.status-legend-list dt {
+    flex-shrink: 0;
+}
+.status-legend-list dd {
+    margin: 0;
+    color: rgba(245, 244, 239, 0.65);
+    font-size: 0.82rem;
+    line-height: 1.45;
 }
 
 /* 404. */
