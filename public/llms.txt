@@ -1,22 +1,24 @@
 # ROX.ONE
 
-> Agent-native desktop terminal for working with the most powerful LLMs (Anthropic, OpenAI, Google, GitHub Copilot). Multi-session, MCP support, granular permissions, event-driven automation. Runs locally on macOS Apple Silicon.
+> Agent-native desktop terminal for working with the most powerful LLMs. Multi-session, MCP support, granular permissions, event-driven automation. Desktop builds are published through the app.rox.one release feed.
 
 ## Product
 
-- [Download (macOS arm64 DMG)](https://github.com/agisota/rox-one-terminal/releases/latest/download/ROX-ONE-arm64.dmg): direct link to the latest universal release
+- [Stable manifest](https://app.rox.one/electron/stable/manifest.json): current stable version, checksums, sizes, and download URLs
+- [Stable macOS build](https://app.rox.one/electron/stable/ROX-ONE-arm64.dmg): direct macOS Apple Silicon installer
+- [Beta manifest](https://app.rox.one/electron/beta/manifest.json): opt-in beta version, checksums, sizes, and download URLs
+- [Stable release notes](https://app.rox.one/electron/stable/release-notes.json): release notes used by the app and this site
 - [GitHub repository](https://github.com/agisota/rox-one-terminal): source, releases, issues
-- [Latest release metadata (JSON)](https://api.github.com/repos/agisota/rox-one-terminal/releases/latest): version, assets, changelog
 - [Apache 2.0 license](https://github.com/agisota/rox-one-terminal/blob/main/LICENSE)
 
 ## Site
 
-- [rox.one](https://rox.one): single-screen splash, this site
+- [rox.one](https://rox.one): public download and release page
 - [Site source](https://github.com/agisota/rox-one-website): MIT licensed
 
 ## Capabilities
 
-- Connects to Anthropic, OpenAI, Google, and GitHub Copilot using user-supplied API keys (no proxy).
+- Connects to Anthropic, OpenAI, Google, and GitHub Copilot using user-supplied API keys.
 - Speaks the Model Context Protocol (MCP) for tool servers: filesystem, github, postgres, custom.
 - Four access modes — read-only, edit, shell, yolo — switchable on a hotkey.
 - Multi-session inbox: parallel conversations with isolated context, side-by-side comparison.
@@ -24,4 +26,5 @@
 
 ## Optional
 
-- [Other platforms (Linux/Windows install scripts)](https://github.com/agisota/rox-one-terminal/releases/latest)
+- [Install script for macOS/Linux](https://app.rox.one/install-app.sh)
+- [Install script for Windows](https://app.rox.one/install-app.ps1)
