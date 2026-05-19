@@ -26,28 +26,32 @@ test.describe('rox.one splash', () => {
         await expect(linux).toBeVisible()
         await expect(windows).toBeVisible()
 
-        // Download links go through the Cloudflare release-feed worker at
-        // app.rox.one (branded source of truth) instead of github.com directly.
-        // The manifest's `url` field uses /stable/ for tagged releases and
-        // /latest/ for pre-releases; both resolve through the same worker, so
-        // the test accepts either to survive promotion of an RC to stable.
+        // Primary buttons always point at the stable Cloudflare release-feed worker.
         await expect(mac).toHaveAttribute(
             'href',
-            /^https:\/\/app\.rox\.one\/electron\/(latest|stable)\/ROX-ONE-arm64\.(zip|dmg)$/,
+            /^https:\/\/app\.rox\.one\/electron\/stable\/ROX-ONE-arm64\.(zip|dmg)$/
         )
         await expect(linux).toHaveAttribute(
             'href',
-            /^https:\/\/app\.rox\.one\/electron\/(latest|stable)\/ROX-ONE-(x86_64|x64)\.AppImage$/,
+            /^https:\/\/app\.rox\.one\/electron\/stable\/ROX-ONE-(x86_64|x64)\.AppImage$/
         )
-        await expect(windows).toHaveAttribute(
-            'href',
-            /^https:\/\/app\.rox\.one\/electron\/(latest|stable)\/ROX-ONE-x64\.exe$/,
-        )
+        await expect(windows).toHaveAttribute('href', /^https:\/\/app\.rox\.one\/electron\/stable\/ROX-ONE-x64\.exe$/)
 
         // Trust metadata surfaced in aria-label (size + SHA-256 short).
         await expect(mac).toHaveAttribute('aria-label', /apple silicon.*SHA-256/i)
         await expect(linux).toHaveAttribute('aria-label', /linux.*SHA-256/i)
         await expect(windows).toHaveAttribute('aria-label', /windows.*SHA-256/i)
+    })
+
+    test('stable and beta release cards are visible with unsigned macOS warning', async ({ page }) => {
+        await expect(page.locator('.release-channel-card').first()).toContainText(/1\.0\.0/)
+        await expect(page.locator('.release-channel-card-beta')).toContainText(/beta/i)
+        await expect(page.locator('.release-channel-card-beta')).toContainText(/1\.0\.1-beta\.2/)
+        await expect(page.locator('.release-channel-card-beta a').first()).toHaveAttribute(
+            'href',
+            /^https:\/\/app\.rox\.one\/electron\/beta\/ROX-ONE-arm64\.(zip|dmg)$/
+        )
+        await expect(page.locator('.unsigned-warning')).toContainText(/Apple Developer ID|macOS/i)
     })
 
     test('PWA manifest is linked and reachable', async ({ page, request }) => {
