@@ -26,22 +26,22 @@ test.describe('rox.one splash', () => {
         await expect(linux).toBeVisible()
         await expect(windows).toBeVisible()
 
-        // After the v1.0.0-rc.7 redesign download links go through the
-        // Cloudflare release-feed worker at app.rox.one (branded source of
-        // truth) instead of github.com directly. Filename comes from the
-        // build-time manifest, so we assert the prefix is stable and the
-        // platform-specific path-tail matches what the manifest emits.
+        // Download links go through the Cloudflare release-feed worker at
+        // app.rox.one (branded source of truth) instead of github.com directly.
+        // The manifest's `url` field uses /stable/ for tagged releases and
+        // /latest/ for pre-releases; both resolve through the same worker, so
+        // the test accepts either to survive promotion of an RC to stable.
         await expect(mac).toHaveAttribute(
             'href',
-            /^https:\/\/app\.rox\.one\/electron\/latest\/ROX-ONE-arm64\.(zip|dmg)$/,
+            /^https:\/\/app\.rox\.one\/electron\/(latest|stable)\/ROX-ONE-arm64\.(zip|dmg)$/,
         )
         await expect(linux).toHaveAttribute(
             'href',
-            /^https:\/\/app\.rox\.one\/electron\/latest\/ROX-ONE-(x86_64|x64)\.AppImage$/,
+            /^https:\/\/app\.rox\.one\/electron\/(latest|stable)\/ROX-ONE-(x86_64|x64)\.AppImage$/,
         )
         await expect(windows).toHaveAttribute(
             'href',
-            /^https:\/\/app\.rox\.one\/electron\/latest\/ROX-ONE-x64\.exe$/,
+            /^https:\/\/app\.rox\.one\/electron\/(latest|stable)\/ROX-ONE-x64\.exe$/,
         )
 
         // Trust metadata surfaced in aria-label (size + SHA-256 short).
