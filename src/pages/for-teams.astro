@@ -3,60 +3,117 @@ import '../styles/global.css'
 import { NAV } from '../lib/release'
 
 /*
- * /for-teams — Enterprise positioning page. Mirrors the design language
- * of the /code-plan page: same hero, same hairline-bordered cards, same
- * type system. Content is the ideal Enterprise pitch for ROX.ONE,
- * organised into four buckets that map to the Code Enterprise tier:
+ * /for-teams — Enterprise positioning page.
  *
- *   1. Контроль        — где живут данные и кто их видит
- *   2. Командная работа — общие skill-pack, source-set, sessions
- *   3. Соответствие    — SOC 2 / HIPAA / DPA / on-prem
- *   4. Партнёрство     — SLA, named SE, миграция, обучение
+ * Structure:
+ *   1. Hero with two CTAs (sales / pricing)
+ *   2. Deployment modes (Cloud / Private / On-prem) — per reviewer's note,
+ *      this gives B2B buyers a clear decision tree.
+ *   3. Four capability buckets: Control / Teamwork / Compliance / Partnership.
+ *      Each bullet is annotated with a status footnote where appropriate
+ *      (available, planned, on request) so the page reads honest rather
+ *      than as undeliverable promises.
+ *   4. Compliance footnote legend.
+ *   5. Pilot CTA callout.
  *
- * Each bucket has a one-sentence positioning + 3–4 concrete bullets.
- * Copy stays Russian; the CTA points to mailto for now (no /contact
- * form scaffolded yet — that's a follow-up).
+ * Copy: Russian. EN mirror lives at /en/for-teams.
  */
-const sections = [
+
+type Status = 'available' | 'planned' | 'on_request' | 'cloud_only' | 'enterprise'
+
+const STATUS_LABEL: Record<Status, string> = {
+    available: '①',     // shipped today
+    planned: '②',       // on the roadmap
+    on_request: '③',    // available under NDA / on request
+    cloud_only: '④',    // cloud only — not in on-prem
+    enterprise: '⑤',    // Enterprise tier only
+}
+
+interface CapabilityItem {
+    text: string
+    status?: Status
+}
+
+const sections: Array<{
+    title: string
+    lede: string
+    items: CapabilityItem[]
+}> = [
     {
         title: 'Контроль над данными и трафиком',
         lede: 'Где работает агент — там же и остаются артефакты, сессии, ключи.',
         items: [
-            'Self-hosted control plane: помещается в свой VPC, свой Kubernetes, свой Helm chart.',
-            'Private model gateway: маршрут к Anthropic / OpenAI / своему vLLM-кластеру; никакого egress в наши сервера.',
-            'BYOK: подключаешь свои API-ключи, мы их не видим даже в логах.',
-            'Audit log с гарантированным retention, экспорт в S3 / OpenSearch / Splunk.',
+            { text: 'Self-hosted control plane: помещается в свой VPC, свой Kubernetes, свой Helm chart.', status: 'enterprise' },
+            { text: 'Private model gateway: маршрут к Anthropic / OpenAI / своему vLLM-кластеру; никакого egress в наши сервера.', status: 'enterprise' },
+            { text: 'BYOK: подключаешь свои API-ключи, мы их не видим даже в логах.', status: 'available' },
+            { text: 'Audit log с гарантированным retention, экспорт в S3 / OpenSearch / Splunk.', status: 'planned' },
         ],
     },
     {
         title: 'Команда работает как один контур',
         lede: 'Workspace — это твой репозиторий навыков, источников и сессий.',
         items: [
-            'Общие skill-packs: команда упаковывает рабочие playbook раз и переиспользует.',
-            'Источники как объекты прав: кому виден какой API, какая база, какой документ.',
-            'Передача сессий и handoff между людьми — без копирования промптов.',
-            'Pooled credits и единый счёт; per-seat биллинг, без сюрпризов в конце месяца.',
+            { text: 'Общие skill-packs: команда упаковывает рабочие playbook раз и переиспользует.', status: 'available' },
+            { text: 'Источники как объекты прав: кому виден какой API, какая база, какой документ.', status: 'planned' },
+            { text: 'Передача сессий и handoff между людьми — без копирования промптов.', status: 'available' },
+            { text: 'Pooled credits и единый счёт; per-seat биллинг, без сюрпризов в конце месяца.', status: 'planned' },
         ],
     },
     {
         title: 'Соответствие и compliance',
         lede: 'Подключайтесь к нам так, как этого требует ваш отдел безопасности.',
         items: [
-            'SOC 2 Type II — отчёт по запросу под NDA.',
-            'HIPAA BAA доступен для healthcare-deploy.',
-            'DPA по GDPR-шаблону; sub-processors раскрыты.',
-            'Опция on-prem: ноль зависимости от наших систем; обновления — pull, не push.',
+            { text: 'SOC 2 Type II отчёт.', status: 'on_request' },
+            { text: 'HIPAA BAA для healthcare-deploy.', status: 'on_request' },
+            { text: 'DPA по GDPR-шаблону; sub-processors раскрыты.', status: 'on_request' },
+            { text: 'On-prem deploy: ноль зависимости от наших систем; обновления — pull, не push.', status: 'enterprise' },
         ],
     },
     {
         title: 'Партнёрство, а не подписка',
         lede: 'Назначаем человека, не CRM-нить.',
         items: [
-            'Named Solutions Engineer на пилоте и в продакшене.',
-            'SLA 99.9 % для cloud-deploy; gold-tier — 99.95 % с финансовыми санкциями.',
-            'Миграция с GitHub Copilot, Cursor, Cody — со скриптами импорта правил и проматнпов.',
-            'Тренинг и enablement для twой команды; квартальные роадмап-сессии.',
+            { text: 'Named Solutions Engineer на пилоте и в продакшене.', status: 'enterprise' },
+            { text: 'SLA 99.9 % для cloud-deploy; gold-tier — 99.95 % с финансовыми санкциями.', status: 'cloud_only' },
+            { text: 'Миграция с GitHub Copilot, Cursor, Cody — со скриптами импорта правил и промптов.', status: 'planned' },
+            { text: 'Тренинг и enablement для твоей команды; квартальные роадмап-сессии.', status: 'enterprise' },
         ],
+    },
+]
+
+const deploymentModes = [
+    {
+        name: 'Cloud workspace',
+        tagline: 'Быстрый старт. Контрольный план у нас.',
+        bullets: [
+            'Деплой за час, не за неделю',
+            'Бесшовные обновления',
+            'SLA 99.9 % из коробки',
+            'Подходит для команд до 500 человек',
+        ],
+        recommended: false,
+    },
+    {
+        name: 'Private workspace',
+        tagline: 'Твой VPC. Твой identity provider. Твои логи.',
+        bullets: [
+            'Деплой в твой AWS / GCP / Azure VPC',
+            'SSO через Google / Microsoft / SAML',
+            'Audit log в твой S3 / OpenSearch / Splunk',
+            'BYOK для всех LLM-провайдеров',
+        ],
+        recommended: true,
+    },
+    {
+        name: 'On-prem / air-gapped',
+        tagline: 'Никакой зависимости от наших систем.',
+        bullets: [
+            'Pull-based обновления, не push',
+            'Private model gateway: маршрутишь куда хочешь',
+            'Нулевой egress в наши сервера',
+            'Для defense / fintech / healthcare с air-gap требованиями',
+        ],
+        recommended: false,
     },
 ] as const
 ---
@@ -73,6 +130,9 @@ const sections = [
             content="ROX.ONE для Enterprise: self-hosted deploy, SOC 2, HIPAA, SSO, audit log, dedicated SE, SLA. Один продукт для всей инженерной команды."
         />
         <link rel="canonical" href="https://rox.one/for-teams/" />
+        <link rel="alternate" hreflang="ru" href="https://rox.one/for-teams/" />
+        <link rel="alternate" hreflang="en" href="https://rox.one/en/for-teams/" />
+        <link rel="alternate" hreflang="x-default" href="https://rox.one/for-teams/" />
         <link rel="icon" type="image/svg+xml" href="/icon.svg" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     </head>
@@ -99,7 +159,8 @@ const sections = [
                     SLA, named Solutions Engineer.
                 </p>
                 <div class="doc-cta-row">
-                    <a class="doc-cta-primary" href="mailto:enterprise@rox.one?subject=ROX.ONE%20for%20Teams">
+                    <a class="doc-cta-primary"
+                       href="mailto:enterprise@rox.one?subject=ROX.ONE%20for%20Teams%20%E2%80%94%20intro&body=%D0%9A%D1%82%D0%BE%20%D0%BC%D1%8B%2C%20%D1%87%D1%82%D0%BE%20%D0%B4%D0%B5%D0%BB%D0%B0%D0%B5%D0%BC%2C%20%D1%87%D1%82%D0%BE%20%D0%BD%D1%83%D0%B6%D0%BD%D0%BE%20%D0%BE%D1%82%20ROX.ONE%3A">
                         Связаться с продажами
                     </a>
                     <a class="doc-cta-secondary" href={NAV.codePlan}>
@@ -107,6 +168,30 @@ const sections = [
                     </a>
                 </div>
             </header>
+
+            <section class="enterprise-deployment" aria-label="Deployment modes">
+                <header class="enterprise-section-anchor">
+                    <h2 class="doc-section-title">Три способа развернуть</h2>
+                    <p class="doc-section-lede">
+                        Выбираешь по требованиям к данным и автономности.
+                        Продукт один; меняется только контур деплоя.
+                    </p>
+                </header>
+                <div class="deployment-grid">
+                    {deploymentModes.map((mode) => (
+                        <article class={`deployment-card ${mode.recommended ? 'deployment-card-recommended' : ''}`}>
+                            {mode.recommended && (
+                                <span class="deployment-recommended-badge" aria-hidden="true">most picked</span>
+                            )}
+                            <h3 class="deployment-name">{mode.name}</h3>
+                            <p class="deployment-tagline">{mode.tagline}</p>
+                            <ul class="deployment-bullets">
+                                {mode.bullets.map((b) => <li>{b}</li>)}
+                            </ul>
+                        </article>
+                    ))}
+                </div>
+            </section>
 
             <section class="enterprise-sections" aria-label="Enterprise capabilities">
                 {sections.map((section) => (
@@ -117,11 +202,33 @@ const sections = [
                         </header>
                         <ul class="enterprise-section-list">
                             {section.items.map((item) => (
-                                <li>{item}</li>
+                                <li>
+                                    <span>{item.text}</span>
+                                    {item.status && (
+                                        <sup
+                                            class={`status-marker status-${item.status}`}
+                                            title={item.status}
+                                            aria-label={`status: ${item.status}`}
+                                        >
+                                            {STATUS_LABEL[item.status]}
+                                        </sup>
+                                    )}
+                                </li>
                             ))}
                         </ul>
                     </article>
                 ))}
+            </section>
+
+            <section class="status-legend" aria-label="Status legend">
+                <h2 class="doc-section-title">Что означают значки</h2>
+                <dl class="status-legend-list">
+                    <div><dt><sup class="status-marker status-available">①</sup></dt><dd>Доступно сегодня в продакшене.</dd></div>
+                    <div><dt><sup class="status-marker status-planned">②</sup></dt><dd>В роадмапе на 90 дней — спросите про конкретные сроки.</dd></div>
+                    <div><dt><sup class="status-marker status-on_request">③</sup></dt><dd>Доступно по запросу под NDA.</dd></div>
+                    <div><dt><sup class="status-marker status-cloud_only">④</sup></dt><dd>Только для cloud-deploy; в on-prem не применимо.</dd></div>
+                    <div><dt><sup class="status-marker status-enterprise">⑤</sup></dt><dd>Только тариф Code Enterprise.</dd></div>
+                </dl>
             </section>
 
             <section class="enterprise-callout" aria-label="Pilot">
@@ -131,7 +238,8 @@ const sections = [
                     с твоей командой и интеграцию с одним внешним источником
                     (API / база / репозиторий) без дополнительной оплаты.
                 </p>
-                <a class="doc-cta-primary" href="mailto:enterprise@rox.one?subject=ROX.ONE%20pilot">
+                <a class="doc-cta-primary"
+                   href="mailto:enterprise@rox.one?subject=ROX.ONE%20pilot%20%E2%80%94%20intro&body=%D0%9A%D0%BE%D0%BC%D0%B0%D0%BD%D0%B4%D0%B0%2C%20%D0%BA%D0%BE%D0%BB%D0%B8%D1%87%D0%B5%D1%81%D1%82%D0%B2%D0%BE%20%D1%87%D0%B5%D0%BB%D0%BE%D0%B2%D0%B5%D0%BA%2C%20%D1%82%D1%80%D0%B5%D0%B1%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F%20%D0%BA%20%D0%B4%D0%B5%D0%BF%D0%BB%D0%BE%D1%8E%3A">
                     enterprise@rox.one
                 </a>
             </section>

@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css'
-import { getReleaseSummary, NAV } from '../lib/release'
+import { getReleaseSummary, NAV, parseReleaseBody } from '../lib/release'
 
 const { releases } = await getReleaseSummary()
 
@@ -13,6 +13,13 @@ function fmtDate(iso: string): string {
         day: 'numeric',
     })
 }
+
+// Parse each release's body into a structured card. Skip raw GitHub text
+// rendering — bullets only, PRs in footer.
+const cards = releases.map((r) => ({
+    ...r,
+    parsed: parseReleaseBody(r.bodyMarkdown),
+}))
 ---
 
 <!DOCTYPE html>
@@ -24,7 +31,11 @@ function fmtDate(iso: string): string {
         <title>Changelog — ROX.ONE</title>
         <meta name="description" content="Release history for ROX.ONE Terminal." />
         <link rel="canonical" href="https://rox.one/changelog/" />
+        <link rel="alternate" hreflang="ru" href="https://rox.one/changelog/" />
+        <link rel="alternate" hreflang="en" href="https://rox.one/en/changelog/" />
         <link rel="alternate" type="application/rss+xml" title="ROX.ONE releases" href="/feed.xml" />
+        <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     </head>
     <body>
         <a href="#main" class="skip-link">Skip to content</a>
@@ -43,30 +54,87 @@ function fmtDate(iso: string): string {
                 <p class="doc-eyebrow">CHANGELOG</p>
                 <h1 class="doc-title">Что меняется в ROX.ONE.</h1>
                 <p class="doc-lede">
-                    История релизов ROX.ONE Terminal. Полные ноты на
-                    <a href="https://github.com/agisota/rox-one-terminal/releases" class="doc-inline-link">GitHub</a>.
+                    История релизов ROX.ONE Terminal. Curated highlights ниже;
+                    подробные ноты —
+                    <a href="https://github.com/agisota/rox-one-terminal/releases"
+                       class="doc-inline-link" target="_blank" rel="noreferrer">на GitHub</a>,
+                    RSS-фид —
+                    <a href="/feed.xml" class="doc-inline-link">/feed.xml</a>.
                 </p>
             </header>
 
-            {releases.length === 0 && (
+            {cards.length === 0 && (
                 <p class="changelog-empty">
                     Releases will appear here once the first build runs against a live tag.
                 </p>
             )}
 
             <section class="changelog-list" aria-label="Releases">
-                {releases.map((r) => (
+                {cards.map((r) => (
                     <article class="changelog-entry">
-                        <div class="changelog-meta">
+                        <aside class="changelog-meta">
                             <span class="changelog-tag">{r.tag}</span>
                             {r.publishedAt && <span class="changelog-date">{fmtDate(r.publishedAt)}</span>}
+                        </aside>
+
+                        <div class="changelog-card">
+                            <h2 class="changelog-title">
+                                <a href={r.htmlUrl} target="_blank" rel="noreferrer">
+                                    {r.name || r.tag}
+                                </a>
+                            </h2>
+
+                            {r.parsed.highlights.length > 0 ? (
+                                <>
+                                    <p class="changelog-sublabel">Highlights</p>
+                                    <ul class="changelog-highlights">
+                                        {r.parsed.highlights.map((h) => <li>{h}</li>)}
+                                    </ul>
+                                </>
+                            ) : r.bodyText ? (
+                                <p class="changelog-body-fallback">{r.bodyText}</p>
+                            ) : null}
+
+                            {r.parsed.prs.length > 0 && (
+                                <>
+                                    <p class="changelog-sublabel">Pull requests</p>
+                                    <p class="changelog-prs">
+                                        {r.parsed.prs.map((n, i) => (
+                                            <>
+                                                {i > 0 && ' · '}
+                                                <a
+                                                    href={`https://github.com/agisota/rox-one-terminal/pull/${n}`}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                >#{n}</a>
+                                            </>
+                                        ))}
+                                    </p>
+                                </>
+                            )}
+
+                            {r.parsed.contributors.length > 0 && (
+                                <>
+                                    <p class="changelog-sublabel">New contributors</p>
+                                    <p class="changelog-contributors">
+                                        {r.parsed.contributors.map((c, i) => (
+                                            <>
+                                                {i > 0 && ' · '}
+                                                <a
+                                                    href={`https://github.com/${c}`}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                >@{c}</a>
+                                            </>
+                                        ))}
+                                    </p>
+                                </>
+                            )}
+
+                            <p class="changelog-footer-link">
+                                <a href={r.htmlUrl} target="_blank" rel="noreferrer">Full release notes ↗</a>
+                            </p>
                         </div>
-                        <h2 class="changelog-title">
-                            <a href={r.htmlUrl} target="_blank" rel="noreferrer">
-                                {r.name || r.tag}
-                            </a>
-                        </h2>
-                        {r.bodyText && <div class="changelog-body">{r.bodyText}</div>}
                     </article>
                 ))}
             </section>

@@ -26,22 +26,28 @@ test.describe('rox.one splash', () => {
         await expect(linux).toBeVisible()
         await expect(windows).toBeVisible()
 
+        // After the v1.0.0-rc.7 redesign download links go through the
+        // Cloudflare release-feed worker at app.rox.one (branded source of
+        // truth) instead of github.com directly. Filename comes from the
+        // build-time manifest, so we assert the prefix is stable and the
+        // platform-specific path-tail matches what the manifest emits.
         await expect(mac).toHaveAttribute(
             'href',
-            'https://github.com/agisota/rox-one-terminal/releases/latest/download/ROX-ONE-arm64.dmg',
+            /^https:\/\/app\.rox\.one\/electron\/latest\/ROX-ONE-arm64\.(zip|dmg)$/,
         )
         await expect(linux).toHaveAttribute(
             'href',
-            'https://github.com/agisota/rox-one-terminal/releases/latest/download/ROX-ONE-x64.AppImage',
+            /^https:\/\/app\.rox\.one\/electron\/latest\/ROX-ONE-(x86_64|x64)\.AppImage$/,
         )
         await expect(windows).toHaveAttribute(
             'href',
-            'https://github.com/agisota/rox-one-terminal/releases/latest/download/ROX-ONE-x64.exe',
+            /^https:\/\/app\.rox\.one\/electron\/latest\/ROX-ONE-x64\.exe$/,
         )
 
-        await expect(mac).toHaveAttribute('aria-label', /apple silicon/i)
-        await expect(linux).toHaveAttribute('aria-label', /linux/i)
-        await expect(windows).toHaveAttribute('aria-label', /windows/i)
+        // Trust metadata surfaced in aria-label (size + SHA-256 short).
+        await expect(mac).toHaveAttribute('aria-label', /apple silicon.*SHA-256/i)
+        await expect(linux).toHaveAttribute('aria-label', /linux.*SHA-256/i)
+        await expect(windows).toHaveAttribute('aria-label', /windows.*SHA-256/i)
     })
 
     test('PWA manifest is linked and reachable', async ({ page, request }) => {

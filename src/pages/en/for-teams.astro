@@ -1,0 +1,224 @@
+---
+import '../../styles/global.css'
+import { NAV } from '../../lib/release'
+
+type Status = 'available' | 'planned' | 'on_request' | 'cloud_only' | 'enterprise'
+
+const STATUS_LABEL: Record<Status, string> = {
+    available: '①', planned: '②', on_request: '③', cloud_only: '④', enterprise: '⑤',
+}
+
+interface CapabilityItem { text: string; status?: Status }
+
+const sections: Array<{ title: string; lede: string; items: CapabilityItem[] }> = [
+    {
+        title: 'Control over data and traffic',
+        lede: 'Where the agent runs is where the artifacts, sessions and keys live.',
+        items: [
+            { text: 'Self-hosted control plane: fits inside your VPC, your Kubernetes, your Helm chart.', status: 'enterprise' },
+            { text: 'Private model gateway: route to Anthropic / OpenAI / your own vLLM cluster — zero egress to our servers.', status: 'enterprise' },
+            { text: 'BYOK: bring your own API keys; we never see them, not even in logs.', status: 'available' },
+            { text: 'Audit log with guaranteed retention, export to S3 / OpenSearch / Splunk.', status: 'planned' },
+        ],
+    },
+    {
+        title: 'Your team as one perimeter',
+        lede: 'A workspace is a shared repository of skills, sources, and sessions.',
+        items: [
+            { text: 'Shared skill-packs: package a working playbook once and reuse forever.', status: 'available' },
+            { text: 'Sources as permission objects: who sees which API, which database, which document.', status: 'planned' },
+            { text: 'Session handoff between people — no prompt copy-paste.', status: 'available' },
+            { text: 'Pooled credits and a single bill; per-seat pricing, no end-of-month surprises.', status: 'planned' },
+        ],
+    },
+    {
+        title: 'Compliance and posture',
+        lede: 'Onboard us in the shape your security team needs.',
+        items: [
+            { text: 'SOC 2 Type II report.', status: 'on_request' },
+            { text: 'HIPAA BAA for healthcare deployments.', status: 'on_request' },
+            { text: 'DPA on a GDPR template; sub-processors disclosed.', status: 'on_request' },
+            { text: 'On-prem deployment: zero dependency on our systems; updates are pull, not push.', status: 'enterprise' },
+        ],
+    },
+    {
+        title: 'A partnership, not a subscription',
+        lede: 'We assign a person, not a CRM ticket.',
+        items: [
+            { text: 'Named Solutions Engineer through pilot and into production.', status: 'enterprise' },
+            { text: 'SLA 99.9% for cloud deploy; gold tier 99.95% with financial credits.', status: 'cloud_only' },
+            { text: 'Migration from GitHub Copilot, Cursor, Cody — with rule and prompt import scripts.', status: 'planned' },
+            { text: 'Training and enablement for your team; quarterly roadmap sessions.', status: 'enterprise' },
+        ],
+    },
+]
+
+const deploymentModes = [
+    {
+        name: 'Cloud workspace',
+        tagline: 'Fastest start. We host the control plane.',
+        bullets: [
+            'Deploy in an hour, not a week',
+            'Seamless upgrades',
+            'SLA 99.9% out of the box',
+            'Fits teams up to ~500 people',
+        ],
+        recommended: false,
+    },
+    {
+        name: 'Private workspace',
+        tagline: 'Your VPC. Your identity provider. Your logs.',
+        bullets: [
+            'Deploy in your AWS / GCP / Azure VPC',
+            'SSO via Google / Microsoft / SAML',
+            'Audit log to your S3 / OpenSearch / Splunk',
+            'BYOK for every LLM provider',
+        ],
+        recommended: true,
+    },
+    {
+        name: 'On-prem / air-gapped',
+        tagline: 'No dependency on our systems.',
+        bullets: [
+            'Pull-based updates, not push',
+            'Private model gateway: route anywhere',
+            'Zero egress to our servers',
+            'For defense / fintech / healthcare with air-gap requirements',
+        ],
+        recommended: false,
+    },
+] as const
+---
+
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#08090C" />
+        <title>For Teams — ROX.ONE</title>
+        <meta
+            name="description"
+            content="ROX.ONE for Enterprise: self-hosted deploy, SOC 2, HIPAA, SSO, audit log, dedicated SE, SLA. One product for the whole engineering team."
+        />
+        <link rel="canonical" href="https://rox.one/en/for-teams/" />
+        <link rel="alternate" hreflang="ru" href="https://rox.one/for-teams/" />
+        <link rel="alternate" hreflang="en" href="https://rox.one/en/for-teams/" />
+        <link rel="alternate" hreflang="x-default" href="https://rox.one/for-teams/" />
+        <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    </head>
+    <body>
+        <a href="#main" class="skip-link">Skip to content</a>
+
+        <nav class="site-nav" aria-label="Site navigation">
+            <a href={NAV.signIn} class="site-nav-link" target="_blank" rel="noreferrer">
+                <span>SIGN IN</span>
+            </a>
+            <a href="/en/changelog" class="site-nav-link"><span>CHANGELOG</span></a>
+            <a href="/en/code-plan" class="site-nav-link"><span>CODE PLAN</span></a>
+            <a href="/en/for-teams" class="site-nav-link site-nav-link-current"><span>FOR TEAMS</span></a>
+        </nav>
+
+        <main id="main" class="doc-page">
+            <header class="doc-hero">
+                <p class="doc-eyebrow">FOR TEAMS</p>
+                <h1 class="doc-title">Your engineering perimeter — on your terms.</h1>
+                <p class="doc-lede">
+                    ROX.ONE Enterprise is the same product as the desktop, packaged
+                    to run inside someone else's infrastructure. Self-hosted control
+                    plane, private model gateway, SOC 2 / HIPAA / DPA, SLA, named
+                    Solutions Engineer.
+                </p>
+                <div class="doc-cta-row">
+                    <a class="doc-cta-primary"
+                       href="mailto:enterprise@rox.one?subject=ROX.ONE%20for%20Teams%20%E2%80%94%20intro&body=Who%20we%20are%2C%20what%20we%20do%2C%20what%20we%20need%20from%20ROX.ONE%3A">
+                        Contact sales
+                    </a>
+                    <a class="doc-cta-secondary" href="/en/code-plan">
+                        See pricing →
+                    </a>
+                </div>
+            </header>
+
+            <section class="enterprise-deployment" aria-label="Deployment modes">
+                <header class="enterprise-section-anchor">
+                    <h2 class="doc-section-title">Three ways to deploy</h2>
+                    <p class="doc-section-lede">
+                        Pick by your data and autonomy requirements. The product
+                        is the same; the deployment perimeter changes.
+                    </p>
+                </header>
+                <div class="deployment-grid">
+                    {deploymentModes.map((mode) => (
+                        <article class={`deployment-card ${mode.recommended ? 'deployment-card-recommended' : ''}`}>
+                            {mode.recommended && (
+                                <span class="deployment-recommended-badge" aria-hidden="true">most picked</span>
+                            )}
+                            <h3 class="deployment-name">{mode.name}</h3>
+                            <p class="deployment-tagline">{mode.tagline}</p>
+                            <ul class="deployment-bullets">
+                                {mode.bullets.map((b) => <li>{b}</li>)}
+                            </ul>
+                        </article>
+                    ))}
+                </div>
+            </section>
+
+            <section class="enterprise-sections" aria-label="Enterprise capabilities">
+                {sections.map((section) => (
+                    <article class="enterprise-section">
+                        <header class="enterprise-section-header">
+                            <h2 class="enterprise-section-title">{section.title}</h2>
+                            <p class="enterprise-section-lede">{section.lede}</p>
+                        </header>
+                        <ul class="enterprise-section-list">
+                            {section.items.map((item) => (
+                                <li>
+                                    <span>{item.text}</span>
+                                    {item.status && (
+                                        <sup
+                                            class={`status-marker status-${item.status}`}
+                                            title={item.status}
+                                            aria-label={`status: ${item.status}`}
+                                        >
+                                            {STATUS_LABEL[item.status]}
+                                        </sup>
+                                    )}
+                                </li>
+                            ))}
+                        </ul>
+                    </article>
+                ))}
+            </section>
+
+            <section class="status-legend" aria-label="Status legend">
+                <h2 class="doc-section-title">What the markers mean</h2>
+                <dl class="status-legend-list">
+                    <div><dt><sup class="status-marker status-available">①</sup></dt><dd>Available today in production.</dd></div>
+                    <div><dt><sup class="status-marker status-planned">②</sup></dt><dd>On the 90-day roadmap — ask for specifics.</dd></div>
+                    <div><dt><sup class="status-marker status-on_request">③</sup></dt><dd>Available under NDA on request.</dd></div>
+                    <div><dt><sup class="status-marker status-cloud_only">④</sup></dt><dd>Cloud deploy only; does not apply to on-prem.</dd></div>
+                    <div><dt><sup class="status-marker status-enterprise">⑤</sup></dt><dd>Code Enterprise tier only.</dd></div>
+                </dl>
+            </section>
+
+            <section class="enterprise-callout" aria-label="Pilot">
+                <h2>Ready to start a pilot?</h2>
+                <p>
+                    A 30-day pilot includes a named SE, two working sessions with
+                    your team, and integration with one external source (API /
+                    database / repository) at no extra cost.
+                </p>
+                <a class="doc-cta-primary"
+                   href="mailto:enterprise@rox.one?subject=ROX.ONE%20pilot%20%E2%80%94%20intro&body=Team%2C%20size%2C%20deployment%20requirements%3A">
+                    enterprise@rox.one
+                </a>
+            </section>
+
+            <footer class="doc-footer">
+                <a href="/en/" class="doc-back">← home</a>
+            </footer>
+        </main>
+    </body>
+</html>

@@ -1,0 +1,140 @@
+---
+import '../../styles/global.css'
+import { getReleaseSummary, NAV, parseReleaseBody } from '../../lib/release'
+
+const { releases } = await getReleaseSummary()
+
+function fmtDate(iso: string): string {
+    if (!iso) return ''
+    const d = new Date(iso)
+    return d.toLocaleDateString('en-US', {
+        year: 'numeric', month: 'short', day: 'numeric',
+    })
+}
+
+const cards = releases.map((r) => ({ ...r, parsed: parseReleaseBody(r.bodyMarkdown) }))
+---
+
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#08090C" />
+        <title>Changelog — ROX.ONE</title>
+        <meta name="description" content="Release history for ROX.ONE Terminal." />
+        <link rel="canonical" href="https://rox.one/en/changelog/" />
+        <link rel="alternate" hreflang="ru" href="https://rox.one/changelog/" />
+        <link rel="alternate" hreflang="en" href="https://rox.one/en/changelog/" />
+        <link rel="alternate" type="application/rss+xml" title="ROX.ONE releases" href="/feed.xml" />
+        <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    </head>
+    <body>
+        <a href="#main" class="skip-link">Skip to content</a>
+
+        <nav class="site-nav" aria-label="Site navigation">
+            <a href={NAV.signIn} class="site-nav-link" target="_blank" rel="noreferrer">
+                <span>SIGN IN</span>
+            </a>
+            <a href="/en/changelog" class="site-nav-link site-nav-link-current"><span>CHANGELOG</span></a>
+            <a href="/en/code-plan" class="site-nav-link"><span>CODE PLAN</span></a>
+            <a href="/en/for-teams" class="site-nav-link"><span>FOR TEAMS</span></a>
+        </nav>
+
+        <main id="main" class="doc-page changelog-page">
+            <header class="doc-hero">
+                <p class="doc-eyebrow">CHANGELOG</p>
+                <h1 class="doc-title">What changes in ROX.ONE.</h1>
+                <p class="doc-lede">
+                    Release history for ROX.ONE Terminal. Curated highlights below;
+                    full notes —
+                    <a href="https://github.com/agisota/rox-one-terminal/releases"
+                       class="doc-inline-link" target="_blank" rel="noreferrer">on GitHub</a>,
+                    RSS feed —
+                    <a href="/feed.xml" class="doc-inline-link">/feed.xml</a>.
+                </p>
+            </header>
+
+            {cards.length === 0 && (
+                <p class="changelog-empty">
+                    Releases will appear here once the first build runs against a live tag.
+                </p>
+            )}
+
+            <section class="changelog-list" aria-label="Releases">
+                {cards.map((r) => (
+                    <article class="changelog-entry">
+                        <aside class="changelog-meta">
+                            <span class="changelog-tag">{r.tag}</span>
+                            {r.publishedAt && <span class="changelog-date">{fmtDate(r.publishedAt)}</span>}
+                        </aside>
+
+                        <div class="changelog-card">
+                            <h2 class="changelog-title">
+                                <a href={r.htmlUrl} target="_blank" rel="noreferrer">
+                                    {r.name || r.tag}
+                                </a>
+                            </h2>
+
+                            {r.parsed.highlights.length > 0 ? (
+                                <>
+                                    <p class="changelog-sublabel">Highlights</p>
+                                    <ul class="changelog-highlights">
+                                        {r.parsed.highlights.map((h) => <li>{h}</li>)}
+                                    </ul>
+                                </>
+                            ) : r.bodyText ? (
+                                <p class="changelog-body-fallback">{r.bodyText}</p>
+                            ) : null}
+
+                            {r.parsed.prs.length > 0 && (
+                                <>
+                                    <p class="changelog-sublabel">Pull requests</p>
+                                    <p class="changelog-prs">
+                                        {r.parsed.prs.map((n, i) => (
+                                            <>
+                                                {i > 0 && ' · '}
+                                                <a
+                                                    href={`https://github.com/agisota/rox-one-terminal/pull/${n}`}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                >#{n}</a>
+                                            </>
+                                        ))}
+                                    </p>
+                                </>
+                            )}
+
+                            {r.parsed.contributors.length > 0 && (
+                                <>
+                                    <p class="changelog-sublabel">New contributors</p>
+                                    <p class="changelog-contributors">
+                                        {r.parsed.contributors.map((c, i) => (
+                                            <>
+                                                {i > 0 && ' · '}
+                                                <a
+                                                    href={`https://github.com/${c}`}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                >@{c}</a>
+                                            </>
+                                        ))}
+                                    </p>
+                                </>
+                            )}
+
+                            <p class="changelog-footer-link">
+                                <a href={r.htmlUrl} target="_blank" rel="noreferrer">Full release notes ↗</a>
+                            </p>
+                        </div>
+                    </article>
+                ))}
+            </section>
+
+            <footer class="doc-footer">
+                <a href="/en/" class="doc-back">← home</a>
+            </footer>
+        </main>
+    </body>
+</html>

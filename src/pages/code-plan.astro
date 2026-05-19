@@ -36,27 +36,27 @@ const plans = [
     {
         name: 'Code Pro',
         tagline: 'Solo · subscription',
-        price: { unit: '20 $', period: '/ месяц' },
+        price: { unit: 'от 20 $', period: '/ месяц' },
         bullets: [
             'Bundled credits на Claude Opus / Sonnet',
             'Auto-update feed и signed builds',
             'Cloud sync сессий между устройствами',
             'Email support за 24 часа',
         ],
-        cta: { label: 'Начать триал', href: NAV.signIn },
+        cta: { label: 'Начать триал', href: 'https://app.rox.one/login?intent=trial&plan=pro' },
         recommended: true,
     },
     {
         name: 'Code Teams',
         tagline: 'Small org',
-        price: { unit: '40 $', period: '/ seat / месяц' },
+        price: { unit: 'от 40 $', period: '/ seat / месяц' },
         bullets: [
             'Workspace с общими skill-pack и source-set',
             'Audit log и role-based access',
             'SSO (Google / Microsoft / SAML)',
             'Pooled credits, billing на организацию',
         ],
-        cta: { label: 'Создать workspace', href: NAV.signIn },
+        cta: { label: 'Создать workspace', href: 'https://app.rox.one/login?intent=create-workspace&plan=teams' },
         recommended: false,
     },
     {
@@ -73,6 +73,67 @@ const plans = [
         recommended: false,
     },
 ] as const
+
+// Comparison matrix — replaces the user's "wait, why do I pay?" moment.
+// `o` = included; `—` = not included; '$' = paid add-on; text = qualifier.
+type CellValue = 'o' | '—' | '$' | string
+
+interface MatrixRow {
+    label: string
+    open: CellValue
+    pro: CellValue
+    teams: CellValue
+    enterprise: CellValue
+}
+
+const matrix: { section: string; rows: MatrixRow[] }[] = [
+    {
+        section: 'Сборки',
+        rows: [
+            { label: 'Desktop под mac / linux / win', open: 'o', pro: 'o', teams: 'o', enterprise: 'o' },
+            { label: 'Auto-update feed', open: '—', pro: 'o', teams: 'o', enterprise: 'o' },
+            { label: 'Signed / notarized builds', open: '—', pro: 'o', teams: 'o', enterprise: 'o' },
+        ],
+    },
+    {
+        section: 'Модели и credits',
+        rows: [
+            { label: 'Bring your own API key', open: 'o', pro: 'o', teams: 'o', enterprise: 'o' },
+            { label: 'Free Rox-1 модель', open: 'o', pro: 'o', teams: 'o', enterprise: 'o' },
+            { label: 'Bundled credits на Claude / GPT', open: '—', pro: 'o', teams: 'o', enterprise: 'custom' },
+            { label: 'Pooled credits на команду', open: '—', pro: '—', teams: 'o', enterprise: 'o' },
+            { label: 'Private model gateway (BYO upstream)', open: '—', pro: '—', teams: '—', enterprise: 'o' },
+        ],
+    },
+    {
+        section: 'Команда',
+        rows: [
+            { label: 'Сессии и skill-packs', open: 'local', pro: 'cloud sync', teams: 'shared', enterprise: 'shared' },
+            { label: 'Workspaces / source-set', open: '—', pro: '—', teams: 'o', enterprise: 'o' },
+            { label: 'SSO (Google / Microsoft / SAML)', open: '—', pro: '—', teams: 'o', enterprise: 'o' },
+            { label: 'Role-based access (RBAC)', open: '—', pro: '—', teams: 'o', enterprise: 'o' },
+            { label: 'Per-seat billing', open: '—', pro: '—', teams: 'o', enterprise: 'o' },
+        ],
+    },
+    {
+        section: 'Compliance и контур',
+        rows: [
+            { label: 'Audit log', open: '—', pro: '—', teams: 'базовый', enterprise: 'extended' },
+            { label: 'SOC 2 / HIPAA / DPA', open: '—', pro: '—', teams: '—', enterprise: 'по запросу' },
+            { label: 'Self-hosted control plane', open: '—', pro: '—', teams: '—', enterprise: 'o' },
+            { label: 'On-prem / air-gapped', open: '—', pro: '—', teams: '—', enterprise: 'o' },
+        ],
+    },
+    {
+        section: 'Поддержка',
+        rows: [
+            { label: 'Community (GitHub Discussions)', open: 'o', pro: 'o', teams: 'o', enterprise: 'o' },
+            { label: 'Email support', open: '—', pro: '24h', teams: '12h', enterprise: 'named SE' },
+            { label: 'SLA с финансовыми санкциями', open: '—', pro: '—', teams: '—', enterprise: '99.9–99.95 %' },
+            { label: 'Миграция с Copilot / Cursor / Cody', open: '—', pro: '—', teams: '—', enterprise: 'o' },
+        ],
+    },
+]
 ---
 
 <!DOCTYPE html>
@@ -87,6 +148,9 @@ const plans = [
             content="Тарифы ROX.ONE: Open, Code Pro, Code Teams, Code Enterprise. От бесплатного OSS до self-hosted on-prem."
         />
         <link rel="canonical" href="https://rox.one/code-plan/" />
+        <link rel="alternate" hreflang="ru" href="https://rox.one/code-plan/" />
+        <link rel="alternate" hreflang="en" href="https://rox.one/en/code-plan/" />
+        <link rel="alternate" hreflang="x-default" href="https://rox.one/code-plan/" />
         <link rel="icon" type="image/svg+xml" href="/icon.svg" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     </head>
@@ -139,6 +203,57 @@ const plans = [
                         </a>
                     </article>
                 ))}
+            </section>
+
+            <p class="plan-pricing-note">
+                Цены — early-access. Финальная биллинг-страница появится с публичным запуском.
+            </p>
+
+            <section class="plan-matrix-wrap" aria-label="Plan comparison">
+                <header class="enterprise-section-anchor">
+                    <h2 class="doc-section-title">Что входит в каждый план</h2>
+                    <p class="doc-section-lede">
+                        Прозрачно. Без сносок мелким шрифтом про "коммерческое использование".
+                    </p>
+                </header>
+
+                <div class="plan-matrix-scroll">
+                    <table class="plan-matrix">
+                        <thead>
+                            <tr>
+                                <th scope="col" class="plan-matrix-feature">Feature</th>
+                                <th scope="col">Open</th>
+                                <th scope="col" class="plan-matrix-recommended">Code Pro</th>
+                                <th scope="col">Code Teams</th>
+                                <th scope="col">Code Enterprise</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {matrix.map((sec) => (
+                                <>
+                                    <tr class="plan-matrix-section">
+                                        <th colspan="5" scope="colgroup">{sec.section}</th>
+                                    </tr>
+                                    {sec.rows.map((row) => (
+                                        <tr>
+                                            <th scope="row" class="plan-matrix-feature">{row.label}</th>
+                                            <td class={`cell cell-${row.open}`}>{row.open}</td>
+                                            <td class={`cell cell-${row.pro} plan-matrix-recommended`}>{row.pro}</td>
+                                            <td class={`cell cell-${row.teams}`}>{row.teams}</td>
+                                            <td class={`cell cell-${row.enterprise}`}>{row.enterprise}</td>
+                                        </tr>
+                                    ))}
+                                </>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+
+                <p class="plan-matrix-legend">
+                    <span class="cell-o">o</span> входит ·
+                    <span class="cell--">—</span> не входит ·
+                    <span>текст</span> уточнение для тарифа
+                </p>
             </section>
 
             <footer class="doc-footer">

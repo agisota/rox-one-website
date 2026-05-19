@@ -7,12 +7,17 @@
  * minutes. One parameter (locale) handles the only real difference:
  * the download CTA text. hreflang + locale are wired by the parent.
  */
-import { getReleaseSummary, URLS, NAV } from '../lib/release'
+import { getReleaseSummary, NAV, getDownloadManifest } from '../lib/release'
 
 interface Props {
     locale: 'ru' | 'en'
 }
 const { locale } = Astro.props
+
+const manifest = await getDownloadManifest()
+const macBin = manifest.binaries.find((b) => b.platform === 'darwin-arm64')!
+const linuxBin = manifest.binaries.find((b) => b.platform === 'linux-x64')!
+const winBin = manifest.binaries.find((b) => b.platform === 'win32-x64')!
 
 // SVG path strings from simpleicons.org (CC0). Inlined rather than
 // imported as a build dep: three paths total ~6.5KB raw (≈2KB gzipped),
@@ -105,26 +110,32 @@ const navItems = [
     </div>
 
     <div class="dl-platforms animate-fade-up" style="animation-delay: 1.4s">
-        <a href={URLS.mac} class="dl-platform" data-platform="mac"
-           aria-label="Download for Apple Silicon">
+        <a href={macBin.url} class="dl-platform" data-platform="mac"
+           data-size={macBin.sizeHuman} data-sha={macBin.sha256Short} data-signing={macBin.signing}
+           aria-label={`Download for Apple Silicon — ${macBin.sizeHuman}, SHA-256 ${macBin.sha256Short}…, ${macBin.signing}`}>
             <svg class="dl-icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d={ICONS.mac} />
             </svg>
             <span class="dl-platform-label">apple silicon</span>
+            <span class="dl-platform-meta">{macBin.sizeHuman} · {macBin.sha256Short}…</span>
         </a>
-        <a href={URLS.linux} class="dl-platform" data-platform="linux"
-           aria-label="Download for Linux">
+        <a href={linuxBin.url} class="dl-platform" data-platform="linux"
+           data-size={linuxBin.sizeHuman} data-sha={linuxBin.sha256Short} data-signing={linuxBin.signing}
+           aria-label={`Download for Linux — ${linuxBin.sizeHuman}, SHA-256 ${linuxBin.sha256Short}…, ${linuxBin.signing}`}>
             <svg class="dl-icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d={ICONS.linux} />
             </svg>
             <span class="dl-platform-label">linux</span>
+            <span class="dl-platform-meta">{linuxBin.sizeHuman} · {linuxBin.sha256Short}…</span>
         </a>
-        <a href={URLS.windows} class="dl-platform" data-platform="windows"
-           aria-label="Download for Windows">
+        <a href={winBin.url} class="dl-platform" data-platform="windows"
+           data-size={winBin.sizeHuman} data-sha={winBin.sha256Short} data-signing={winBin.signing}
+           aria-label={`Download for Windows — ${winBin.sizeHuman}, SHA-256 ${winBin.sha256Short}…, ${winBin.signing}`}>
             <svg class="dl-icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d={ICONS.windows} />
             </svg>
             <span class="dl-platform-label">windows</span>
+            <span class="dl-platform-meta">{winBin.sizeHuman} · {winBin.sha256Short}…</span>
         </a>
     </div>
 </div>
@@ -149,7 +160,11 @@ const navItems = [
         <dl>
             <div class="info-row"><dt>product</dt><dd>ROX.ONE Terminal</dd></div>
             <div class="info-row"><dt>version</dt><dd>{version}</dd></div>
-            <div class="info-row"><dt>platform</dt><dd>macOS · Apple Silicon</dd></div>
+            <div class="info-row"><dt>builds</dt><dd>macOS · Linux · Windows</dd></div>
+            <div class="info-row">
+                <dt>detected</dt>
+                <dd id="info-detected-platform">—</dd>
+            </div>
             <div class="info-row">
                 <dt>source</dt>
                 <dd>
@@ -230,4 +245,14 @@ const navItems = [
         const el = document.querySelector('.dl-platform[data-platform="' + p + '"]')
         if (el) el.classList.add('dl-platform-active')
     }
+    // Surface the detected platform inside the info overlay so the "i"/"?"
+    // panel doesn't lie about being mac-only. Falls back to "not detected"
+    // for ChromeOS / Android / bots — better than silently misleading.
+    const detected =
+        p === 'mac' ? 'macOS · Apple Silicon (auto-detected)' :
+        p === 'linux' ? 'Linux · x86_64 (auto-detected)' :
+        p === 'windows' ? 'Windows · x64 (auto-detected)' :
+        'not detected'
+    const detectedEl = document.getElementById('info-detected-platform')
+    if (detectedEl) detectedEl.textContent = detected
 </script>
