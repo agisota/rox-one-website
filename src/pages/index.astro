@@ -24,7 +24,7 @@ const ldWebsite = {
     '@type': 'WebSite',
     name: 'ROX.ONE',
     url: 'https://rox.one',
-    inLanguage: ['ru', 'en'],
+    inLanguage: ['ru', 'en', 'zh'],
 }
 ---
 
@@ -52,6 +52,7 @@ const ldWebsite = {
         <link rel="canonical" href="https://rox.one/" />
         <link rel="alternate" hreflang="ru" href="https://rox.one/" />
         <link rel="alternate" hreflang="en" href="https://rox.one/en/" />
+        <link rel="alternate" hreflang="zh" href="https://rox.one/zh/" />
         <link rel="alternate" hreflang="x-default" href="https://rox.one/" />
 
         <link rel="icon" type="image/svg+xml" href="/icon.svg" />
@@ -61,6 +62,35 @@ const ldWebsite = {
 
         <script is:inline type="application/ld+json" set:html={JSON.stringify(ldSoftware)} />
         <script is:inline type="application/ld+json" set:html={JSON.stringify(ldWebsite)} />
+
+        <!-- Locale auto-detect. Runs in <head> BEFORE the body paints so a
+             redirect (if needed) happens with no FOUC. Russian is the default
+             for unknown / no-match locales — that's the canonical site. Once
+             the user lands on /en/ or /zh/ (or explicitly back to /), their
+             choice is persisted in localStorage so we never re-redirect.
+             Honors a `?lang-noredirect` query param so devs can pin the RU
+             landing without triggering the redirect during preview / QA. -->
+        <script is:inline>
+            (function () {
+                try {
+                    var url = new URL(window.location.href)
+                    if (url.searchParams.has('lang-noredirect')) return
+                    var prefs = localStorage.getItem('rox-lang')
+                    if (prefs === 'ru') return
+                    var raw = (prefs || navigator.language || '').toLowerCase()
+                    if (raw.startsWith('zh')) {
+                        localStorage.setItem('rox-lang', 'zh')
+                        window.location.replace('/zh/')
+                    } else if (raw && !raw.startsWith('ru')) {
+                        localStorage.setItem('rox-lang', 'en')
+                        window.location.replace('/en/')
+                    }
+                } catch (e) {
+                    // localStorage / navigator unavailable (private mode,
+                    // bots) — fall through and serve Russian.
+                }
+            })()
+        </script>
     </head>
     <body class="splash-locked">
         <a href="#main" class="skip-link">К содержимому</a>

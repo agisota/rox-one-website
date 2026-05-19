@@ -1,16 +1,18 @@
 ---
 /**
- * Splash component — shared by the RU root (/) and EN (/en/) pages.
+ * Splash component — shared by RU (/), EN (/en/), and ZH (/zh/) pages.
  *
- * Why a component, not two duplicated .astro files: the splash is ~250
- * lines including inline scripts. Diverging copies would rot in five
- * minutes. One parameter (locale) handles the only real difference:
- * the download CTA text. hreflang + locale are wired by the parent.
+ * Why a component, not three duplicated .astro files: the splash is
+ * ~250 lines including inline scripts. Diverging copies would rot in
+ * five minutes. One parameter (locale) handles all language-specific
+ * copy; hreflang + <html lang> are wired by the parent.
  */
-import { getReleaseSummary, NAV, getDownloadManifests } from '../lib/release'
+import { getReleaseSummary, NAV, navHref, getDownloadManifests } from '../lib/release'
+
+type Locale = 'ru' | 'en' | 'zh'
 
 interface Props {
-    locale: 'ru' | 'en'
+    locale: Locale
 }
 const { locale } = Astro.props
 
@@ -61,7 +63,10 @@ const t = {
         downloadMac: 'macOS',
         downloadLinux: 'Linux',
         downloadWindows: 'Windows',
-        unsignedWarning: 'Сборка пока без Apple Developer ID; macOS может показать предупреждение при первом запуске.',
+        navSignIn: 'ВОЙТИ',
+        navChangelog: 'ИЗМЕНЕНИЯ',
+        navCodePlan: 'ТАРИФЫ',
+        navForTeams: 'ДЛЯ КОМАНД',
     },
     en: {
         skip: 'Skip to content',
@@ -73,16 +78,37 @@ const t = {
         downloadMac: 'macOS',
         downloadLinux: 'Linux',
         downloadWindows: 'Windows',
-        unsignedWarning: 'Builds are not signed with an Apple Developer ID yet; macOS may warn on first launch.',
+        navSignIn: 'SIGN IN',
+        navChangelog: 'CHANGELOG',
+        navCodePlan: 'CODE PLAN',
+        navForTeams: 'FOR TEAMS',
+    },
+    zh: {
+        skip: '跳到内容',
+        infoTitle: 'ROX.ONE 终端',
+        stableTitle: '稳定版',
+        stableText: '用于常规安装和升级的主版本。',
+        betaTitle: '测试版',
+        betaText: '比稳定版抢先体验新变更，可能存在不稳定。',
+        downloadMac: 'macOS',
+        downloadLinux: 'Linux',
+        downloadWindows: 'Windows',
+        navSignIn: '登录',
+        navChangelog: '更新日志',
+        navCodePlan: '套餐',
+        navForTeams: '团队版',
     },
 }[locale]
 
-// Nav copy stays English regardless of locale (per spec).
+// Nav links use locale-localized labels but the same routes; doc-page
+// URLs themselves are EN/RU/ZH-aware (CHANGELOG goes to /en/changelog
+// from the EN splash, /zh/changelog from the ZH splash, /changelog from
+// the RU splash). NAV constants resolve to the right path per locale.
 const navItems = [
-    { label: 'SIGN IN', href: NAV.signIn, external: true },
-    { label: 'CHANGELOG', href: NAV.changelog, external: false },
-    { label: 'CODE PLAN', href: NAV.codePlan, external: false },
-    { label: 'FOR TEAMS', href: NAV.forTeams, external: false },
+    { label: t.navSignIn, href: NAV.signIn, external: true },
+    { label: t.navChangelog, href: navHref('changelog', locale), external: false },
+    { label: t.navCodePlan, href: navHref('codePlan', locale), external: false },
+    { label: t.navForTeams, href: navHref('forTeams', locale), external: false },
 ] as const
 ---
 
@@ -189,7 +215,6 @@ const navItems = [
         </section>
     </div>
 
-    <p class="unsigned-warning animate-fade-up" style="animation-delay: 1.7s">{t.unsignedWarning}</p>
 </div>
 
 <!-- The fixed bottom-right version pill was removed per the redesign
@@ -231,11 +256,11 @@ const navItems = [
             <div class="info-row">
                 <dt>language</dt>
                 <dd>
-                    {locale === 'ru' ? (
-                        <a href="/en/">English</a>
-                    ) : (
-                        <a href="/">русский</a>
-                    )}
+                    {locale !== 'ru' && <a href="/?lang-noredirect">русский</a>}
+                    {locale !== 'ru' && (locale === 'en' ? ' · ' : ' · ')}
+                    {locale !== 'en' && <a href="/en/">English</a>}
+                    {locale !== 'en' && ' · '}
+                    {locale !== 'zh' && <a href="/zh/">中文</a>}
                 </dd>
             </div>
         </dl>

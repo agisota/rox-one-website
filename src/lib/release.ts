@@ -448,12 +448,27 @@ export async function getReleaseSummary(): Promise<ReleaseSummary> {
 }
 
 /**
- * Top-right nav targets. Internal routes are app-aware; the SIGN IN target
- * lands users on the product login (app.rox.one), matching the release host.
+ * Top-center nav targets. The SIGN IN target lands users on the product
+ * login (app.rox.one). For doc routes, the constants point at the RU
+ * (root) path; locale-aware variants live under `navHref()` below.
+ *
+ * Why keep both: the doc pages (/changelog, /code-plan, /for-teams,
+ * and their /en/* mirrors) reference `NAV.changelog` etc. as strings.
+ * Switching them all to a function call is a noisy refactor; the
+ * locale helper exists for the Splash nav, where the active locale
+ * is known at render time.
  */
+export type NavLocale = 'ru' | 'en' | 'zh'
+
 export const NAV = {
     signIn: 'https://app.rox.one/login',
     changelog: '/changelog',
     codePlan: '/code-plan',
     forTeams: '/for-teams',
 } as const
+
+export function navHref(key: 'changelog' | 'codePlan' | 'forTeams', locale: NavLocale): string {
+    const path = NAV[key]
+    if (locale === 'ru') return path
+    return `/${locale}${path}`
+}
