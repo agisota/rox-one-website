@@ -1,0 +1,62 @@
+---
+import '../../styles/global.css'
+import Splash from '../../components/Splash.astro'
+import { getReleaseSummary, RELEASES_PAGE } from '../../lib/release'
+
+const { version } = await getReleaseSummary()
+
+const ldSoftware = {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'ROX.ONE Terminal',
+    operatingSystem: ['macOS', 'Linux', 'Windows'],
+    applicationCategory: 'DeveloperApplication',
+    softwareVersion: version,
+    url: 'https://rox.one',
+    downloadUrl: RELEASES_PAGE,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+}
+---
+
+<!DOCTYPE html>
+<html lang="zh-CN" class="splash-locked">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="theme-color" content="#08090C" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta name="apple-mobile-web-app-title" content="ROX.ONE" />
+        <title>ROX.ONE</title>
+        <meta name="description" content="为最强大的 LLM 打造的 Agent-native 终端。" />
+
+        <meta property="og:title" content="ROX.ONE" />
+        <meta property="og:description" content="为最强大的 LLM 打造的 Agent-native 终端。" />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://rox.one/zh/" />
+        <meta property="og:image" content="https://rox.one/og/default.png" />
+        <meta property="og:locale" content="zh_CN" />
+        <meta property="og:locale:alternate" content="ru_RU" />
+        <meta property="og:locale:alternate" content="en_US" />
+        <meta name="twitter:card" content="summary_large_image" />
+
+        <link rel="canonical" href="https://rox.one/zh/" />
+        <link rel="alternate" hreflang="ru" href="https://rox.one/" />
+        <link rel="alternate" hreflang="en" href="https://rox.one/en/" />
+        <link rel="alternate" hreflang="zh" href="https://rox.one/zh/" />
+        <link rel="alternate" hreflang="x-default" href="https://rox.one/" />
+
+        <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <link rel="manifest" href="/manifest.webmanifest" />
+        <link rel="alternate" type="application/rss+xml" title="ROX.ONE releases" href="/feed.xml" />
+
+        <script is:inline type="application/ld+json" set:html={JSON.stringify(ldSoftware)} />
+    </head>
+    <body class="splash-locked">
+        <a href="#main" class="skip-link">跳到内容</a>
+        <main id="main" class="fixed inset-0 grid place-items-center overflow-hidden">
+            <Splash locale="zh" />
+        </main>
+    </body>
+</html>

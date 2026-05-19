@@ -1,8 +1,13 @@
 import { test, expect } from '@playwright/test'
 
 test.describe('rox.one splash', () => {
+    // `?lang-noredirect` pins the smoke suite to the RU root — without it,
+    // Playwright's en-US default UA triggers the locale auto-detect redirect
+    // to /en/, which breaks assertions that expect Russian-side selectors
+    // (e.g. release-channel-card copy). Use /en/ etc. for locale-specific
+    // suites.
     test.beforeEach(async ({ page }) => {
-        await page.goto('/')
+        await page.goto('/?lang-noredirect')
     })
 
     test('renders the ROXONE wordmark with all 6 letters', async ({ page }) => {
@@ -43,7 +48,7 @@ test.describe('rox.one splash', () => {
         await expect(windows).toHaveAttribute('aria-label', /windows.*SHA-256/i)
     })
 
-    test('stable and beta release cards are visible with unsigned macOS warning', async ({ page }) => {
+    test('stable and beta release cards are visible', async ({ page }) => {
         await expect(page.locator('.release-channel-card').first()).toContainText(/1\.0\.0/)
         await expect(page.locator('.release-channel-card-beta')).toContainText(/beta/i)
         await expect(page.locator('.release-channel-card-beta')).toContainText(/1\.0\.1-beta\.2/)
@@ -51,7 +56,24 @@ test.describe('rox.one splash', () => {
             'href',
             /^https:\/\/app\.rox\.one\/electron\/beta\/ROX-ONE-arm64\.(zip|dmg)$/
         )
-        await expect(page.locator('.unsigned-warning')).toContainText(/Apple Developer ID|macOS/i)
+        // The unsigned-Apple-Developer-ID warning was removed in v3 polish.
+        await expect(page.locator('.unsigned-warning')).toHaveCount(0)
+    })
+
+    test('site nav is centered (top-center, not top-right)', async ({ page }) => {
+        // top-center contract: the nav's horizontal midpoint sits within ±60px
+        // of the viewport's horizontal midpoint. Tolerant by intent — we don't
+        // want this test to flake when the menu copy localizes to wider
+        // strings, but we DO want it to fail if someone reverts to position:
+        // fixed right: 1.75rem.
+        const nav = page.locator('nav.site-nav')
+        await expect(nav).toBeVisible()
+        const viewport = page.viewportSize()!
+        const box = await nav.boundingBox()
+        if (!box) throw new Error('site-nav has no bounding box')
+        const navMid = box.x + box.width / 2
+        const viewMid = viewport.width / 2
+        expect(Math.abs(navMid - viewMid)).toBeLessThan(60)
     })
 
     test('PWA manifest is linked and reachable', async ({ page, request }) => {

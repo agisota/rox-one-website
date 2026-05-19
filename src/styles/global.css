@@ -37,13 +37,27 @@ body {
     -moz-osx-font-smoothing: grayscale;
 }
 
-/* Splash pages (/, /en/) explicitly opt into a viewport-locked, no-scroll
-   composition via this class on html + body. Doc pages (/changelog,
-   /code-plan, /for-teams) don't set it — they scroll normally. */
+/* Splash pages (/, /en/, /zh/) explicitly opt into a viewport-locked,
+   no-scroll composition via this class on html + body. Doc pages
+   (/changelog, /code-plan, /for-teams) don't set it — they scroll. */
 .splash-locked {
     overflow: hidden;
     overscroll-behavior: none;
     height: 100%;
+}
+
+/* v3: dial the entire atmospheric backdrop down by ~25% saturation so it
+   feels like it's gently floating in the background rather than driving
+   the page. We desat the backdrop layers + canvases, not the foreground
+   text/buttons (which still need full hue for accent colors). */
+.splash-locked .atmo-base,
+.splash-locked .atmo-key-warm,
+.splash-locked .atmo-key-cool,
+.splash-locked .atmo-bloom,
+.splash-locked .atmo-iris,
+.splash-locked #shader-canvas,
+.splash-locked #particles-canvas {
+    filter: saturate(0.75);
 }
 
 /* Atmospheric backdrop layers — pure CSS, no JS. */
@@ -139,13 +153,13 @@ body {
    factory.ai's nav uses — easing matches the rest of the page. */
 .dl-platforms {
     display: flex;
-    gap: 5rem;
+    gap: 3.4rem;
     align-items: flex-start;
     justify-content: center;
 }
 @media (max-width: 480px) {
     .dl-platforms {
-        gap: 3rem;
+        gap: 2rem;
     }
 }
 
@@ -153,8 +167,8 @@ body {
     display: inline-flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.55rem;
-    padding: 0.5rem 0.6rem;
+    gap: 0.4rem;
+    padding: 0.35rem 0.45rem;
     min-width: 44px;
     min-height: 44px;
     color: rgba(245, 244, 239, 0.32);
@@ -164,14 +178,14 @@ body {
 }
 
 .dl-icon {
-    width: 14px;
-    height: 14px;
+    width: 10px;
+    height: 10px;
     fill: currentColor;
     transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .dl-platform-label {
-    font-size: 0.58rem;
+    font-size: 0.46rem;
     letter-spacing: 0.22em;
     text-transform: uppercase;
 }
@@ -180,8 +194,8 @@ body {
    the label, opacity 0 by default, fades in on hover/focus. Keeps the rest
    composition compact while still surfacing the data on intent. */
 .dl-platform-meta {
-    margin-top: 0.15rem;
-    font-size: 0.5rem;
+    margin-top: 0.1rem;
+    font-size: 0.4rem;
     letter-spacing: 0.06em;
     color: rgba(245, 244, 239, 0.32);
     font-variant-numeric: tabular-nums;
@@ -219,67 +233,67 @@ body {
    the unsigned macOS warning without hunting through changelog links. */
 .release-channel-cards {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 18rem));
-    gap: 0.85rem;
-    width: min(42rem, calc(100vw - 2rem));
+    grid-template-columns: repeat(2, minmax(0, 12rem));
+    gap: 0.6rem;
+    width: min(28rem, calc(100vw - 2rem));
     margin-top: -1.2rem;
 }
 
 .release-channel-card {
-    padding: 1rem 1.05rem 0.95rem;
+    padding: 0.7rem 0.75rem 0.65rem;
     border: 1px solid rgba(255, 255, 255, 0.07);
     background: rgba(255, 255, 255, 0.018);
-    border-radius: 8px;
+    border-radius: 6px;
     backdrop-filter: blur(18px);
 }
 
 .release-channel-card-beta {
-    border-color: rgba(255, 155, 64, 0.24);
-    background: rgba(255, 128, 36, 0.025);
+    border-color: rgba(255, 155, 64, 0.18);
+    background: rgba(255, 128, 36, 0.018);
 }
 
 .release-channel-kicker {
-    margin: 0 0 0.45rem;
-    color: rgba(94, 255, 176, 0.64);
-    font-size: 0.58rem;
+    margin: 0 0 0.3rem;
+    color: rgba(94, 255, 176, 0.48);
+    font-size: 0.46rem;
     letter-spacing: 0.24em;
     text-transform: uppercase;
     font-variant-numeric: tabular-nums;
 }
 
 .release-channel-card-beta .release-channel-kicker {
-    color: rgba(255, 170, 76, 0.82);
+    color: rgba(255, 170, 76, 0.6);
 }
 
 .release-channel-card h2 {
-    margin: 0 0 0.35rem;
-    color: rgba(245, 244, 239, 0.9);
-    font-size: 0.92rem;
+    margin: 0 0 0.25rem;
+    color: rgba(245, 244, 239, 0.88);
+    font-size: 0.7rem;
     font-weight: 430;
     letter-spacing: -0.01em;
 }
 
 .release-channel-card p:not(.release-channel-kicker) {
     min-height: 2.5em;
-    margin: 0 0 0.8rem;
-    color: rgba(245, 244, 239, 0.52);
-    font-size: 0.72rem;
+    margin: 0 0 0.55rem;
+    color: rgba(245, 244, 239, 0.5);
+    font-size: 0.56rem;
     line-height: 1.45;
 }
 
 .release-channel-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.45rem;
+    gap: 0.3rem;
 }
 
 .release-channel-links a {
-    color: rgba(245, 244, 239, 0.66);
+    color: rgba(245, 244, 239, 0.64);
     text-decoration: none;
-    font-size: 0.58rem;
+    font-size: 0.46rem;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    padding: 0.42rem 0.5rem;
+    padding: 0.3rem 0.38rem;
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 999px;
     transition: color 0.3s, border-color 0.3s, transform 0.3s;
@@ -292,14 +306,11 @@ body {
     transform: translateY(-1px);
 }
 
+/* `.unsigned-warning` was removed from Splash.astro in the v3 polish pass.
+   The class is retained here only as a fallback in case third-party
+   embeds or older cached HTML still ship the element — keeps it invisible. */
 .unsigned-warning {
-    width: min(42rem, calc(100vw - 2rem));
-    margin: -1.2rem auto 0;
-    color: rgba(255, 178, 96, 0.72);
-    font-size: 0.68rem;
-    line-height: 1.45;
-    text-align: center;
-    letter-spacing: 0.02em;
+    display: none;
 }
 
 @media (max-width: 720px) {
@@ -330,17 +341,18 @@ body {
     letter-spacing: 0.36em;
 }
 
-/* Top-right site navigation. Four links in small-caps with generous
+/* Top-center site navigation. Four links in small-caps with generous
    letter-spacing — same vocab as .dl-platform-label so the whole page
    reads in one type system. Each link has a hairline underline that
    widens on hover (subtle tradwise — no bg fills, no boxes). Mobile
    stacks them vertically with reduced spacing.
-   Position: fixed top-right. Z-index 30 keeps it under overlays
+   Position: fixed top-center. Z-index 30 keeps it under overlays
    (info=50, cmdk=60) but above the canvas (z-index 0). */
 .site-nav {
     position: fixed;
     top: 1.5rem;
-    right: 1.75rem;
+    left: 50%;
+    transform: translateX(-50%);
     z-index: 30;
     display: flex;
     align-items: center;
