@@ -1,0 +1,144 @@
+---
+import '../styles/global.css'
+import { NAV } from '../lib/release'
+
+/*
+ * /for-teams — Enterprise positioning page. Mirrors the design language
+ * of the /code-plan page: same hero, same hairline-bordered cards, same
+ * type system. Content is the ideal Enterprise pitch for ROX.ONE,
+ * organised into four buckets that map to the Code Enterprise tier:
+ *
+ *   1. Контроль        — где живут данные и кто их видит
+ *   2. Командная работа — общие skill-pack, source-set, sessions
+ *   3. Соответствие    — SOC 2 / HIPAA / DPA / on-prem
+ *   4. Партнёрство     — SLA, named SE, миграция, обучение
+ *
+ * Each bucket has a one-sentence positioning + 3–4 concrete bullets.
+ * Copy stays Russian; the CTA points to mailto for now (no /contact
+ * form scaffolded yet — that's a follow-up).
+ */
+const sections = [
+    {
+        title: 'Контроль над данными и трафиком',
+        lede: 'Где работает агент — там же и остаются артефакты, сессии, ключи.',
+        items: [
+            'Self-hosted control plane: помещается в свой VPC, свой Kubernetes, свой Helm chart.',
+            'Private model gateway: маршрут к Anthropic / OpenAI / своему vLLM-кластеру; никакого egress в наши сервера.',
+            'BYOK: подключаешь свои API-ключи, мы их не видим даже в логах.',
+            'Audit log с гарантированным retention, экспорт в S3 / OpenSearch / Splunk.',
+        ],
+    },
+    {
+        title: 'Команда работает как один контур',
+        lede: 'Workspace — это твой репозиторий навыков, источников и сессий.',
+        items: [
+            'Общие skill-packs: команда упаковывает рабочие playbook раз и переиспользует.',
+            'Источники как объекты прав: кому виден какой API, какая база, какой документ.',
+            'Передача сессий и handoff между людьми — без копирования промптов.',
+            'Pooled credits и единый счёт; per-seat биллинг, без сюрпризов в конце месяца.',
+        ],
+    },
+    {
+        title: 'Соответствие и compliance',
+        lede: 'Подключайтесь к нам так, как этого требует ваш отдел безопасности.',
+        items: [
+            'SOC 2 Type II — отчёт по запросу под NDA.',
+            'HIPAA BAA доступен для healthcare-deploy.',
+            'DPA по GDPR-шаблону; sub-processors раскрыты.',
+            'Опция on-prem: ноль зависимости от наших систем; обновления — pull, не push.',
+        ],
+    },
+    {
+        title: 'Партнёрство, а не подписка',
+        lede: 'Назначаем человека, не CRM-нить.',
+        items: [
+            'Named Solutions Engineer на пилоте и в продакшене.',
+            'SLA 99.9 % для cloud-deploy; gold-tier — 99.95 % с финансовыми санкциями.',
+            'Миграция с GitHub Copilot, Cursor, Cody — со скриптами импорта правил и проматнпов.',
+            'Тренинг и enablement для twой команды; квартальные роадмап-сессии.',
+        ],
+    },
+] as const
+---
+
+<!DOCTYPE html>
+<html lang="ru">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#08090C" />
+        <title>For Teams — ROX.ONE</title>
+        <meta
+            name="description"
+            content="ROX.ONE для Enterprise: self-hosted deploy, SOC 2, HIPAA, SSO, audit log, dedicated SE, SLA. Один продукт для всей инженерной команды."
+        />
+        <link rel="canonical" href="https://rox.one/for-teams/" />
+        <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    </head>
+    <body>
+        <a href="#main" class="skip-link">К содержимому</a>
+
+        <nav class="site-nav" aria-label="Site navigation">
+            <a href={NAV.signIn} class="site-nav-link" target="_blank" rel="noreferrer">
+                <span>SIGN IN</span>
+            </a>
+            <a href={NAV.changelog} class="site-nav-link"><span>CHANGELOG</span></a>
+            <a href={NAV.codePlan} class="site-nav-link"><span>CODE PLAN</span></a>
+            <a href={NAV.forTeams} class="site-nav-link site-nav-link-current"><span>FOR TEAMS</span></a>
+        </nav>
+
+        <main id="main" class="doc-page">
+            <header class="doc-hero">
+                <p class="doc-eyebrow">FOR TEAMS</p>
+                <h1 class="doc-title">Контур инженерной команды — на твоих условиях.</h1>
+                <p class="doc-lede">
+                    ROX.ONE Enterprise — это тот же продукт что и desktop,
+                    собранный под deploy в чужой инфраструктуре. Self-hosted
+                    control plane, private model gateway, SOC 2 / HIPAA / DPA,
+                    SLA, named Solutions Engineer.
+                </p>
+                <div class="doc-cta-row">
+                    <a class="doc-cta-primary" href="mailto:enterprise@rox.one?subject=ROX.ONE%20for%20Teams">
+                        Связаться с продажами
+                    </a>
+                    <a class="doc-cta-secondary" href={NAV.codePlan}>
+                        Смотреть тарифы →
+                    </a>
+                </div>
+            </header>
+
+            <section class="enterprise-sections" aria-label="Enterprise capabilities">
+                {sections.map((section) => (
+                    <article class="enterprise-section">
+                        <header class="enterprise-section-header">
+                            <h2 class="enterprise-section-title">{section.title}</h2>
+                            <p class="enterprise-section-lede">{section.lede}</p>
+                        </header>
+                        <ul class="enterprise-section-list">
+                            {section.items.map((item) => (
+                                <li>{item}</li>
+                            ))}
+                        </ul>
+                    </article>
+                ))}
+            </section>
+
+            <section class="enterprise-callout" aria-label="Pilot">
+                <h2>Готов начать пилот?</h2>
+                <p>
+                    30-дневный пилот включает named SE, два рабочих созвона
+                    с твоей командой и интеграцию с одним внешним источником
+                    (API / база / репозиторий) без дополнительной оплаты.
+                </p>
+                <a class="doc-cta-primary" href="mailto:enterprise@rox.one?subject=ROX.ONE%20pilot">
+                    enterprise@rox.one
+                </a>
+            </section>
+
+            <footer class="doc-footer">
+                <a href="/" class="doc-back">← на главную</a>
+            </footer>
+        </main>
+    </body>
+</html>

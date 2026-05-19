@@ -23,7 +23,7 @@ export interface ReleaseEntry {
     htmlUrl: string
 }
 
-const FALLBACK_VERSION = 'v0.9.2'
+const FALLBACK_VERSION = 'v1.0.0-rc.7'
 
 function stripMarkdown(md: string, limit = 320): string {
     return md
@@ -128,3 +128,16 @@ export const URLS = {
  * structured-data consumers.
  */
 export const RELEASES_PAGE = 'https://github.com/agisota/rox-one-terminal/releases/latest' as const
+
+/**
+ * Top-right nav targets. Internal routes are app-aware; the SIGN IN
+ * target lands users on the product login (app.rox.one), matching the
+ * install scripts' canonical domain. Keep this list short — the nav is
+ * supposed to feel minimal, not eat the splash composition.
+ */
+export const NAV = {
+    signIn: 'https://app.rox.one/login',
+    changelog: '/changelog',
+    codePlan: '/code-plan',
+    forTeams: '/for-teams',
+} as const

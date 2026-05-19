@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css'
-import { getReleaseSummary } from '../lib/release'
+import { getReleaseSummary, NAV } from '../lib/release'
 
 const { releases } = await getReleaseSummary()
 
@@ -27,35 +27,53 @@ function fmtDate(iso: string): string {
         <link rel="alternate" type="application/rss+xml" title="ROX.ONE releases" href="/feed.xml" />
     </head>
     <body>
-        <div class="changelog-page">
-            <h1>Changelog</h1>
-            <p class="changelog-intro">
-                Release history for ROX.ONE Terminal. Full notes on
-                <a href="https://github.com/agisota/rox-one-terminal/releases" style="color: inherit">GitHub</a>.
-            </p>
+        <a href="#main" class="skip-link">Skip to content</a>
+
+        <nav class="site-nav" aria-label="Site navigation">
+            <a href={NAV.signIn} class="site-nav-link" target="_blank" rel="noreferrer">
+                <span>SIGN IN</span>
+            </a>
+            <a href={NAV.changelog} class="site-nav-link site-nav-link-current"><span>CHANGELOG</span></a>
+            <a href={NAV.codePlan} class="site-nav-link"><span>CODE PLAN</span></a>
+            <a href={NAV.forTeams} class="site-nav-link"><span>FOR TEAMS</span></a>
+        </nav>
+
+        <main id="main" class="doc-page changelog-page">
+            <header class="doc-hero">
+                <p class="doc-eyebrow">CHANGELOG</p>
+                <h1 class="doc-title">Что меняется в ROX.ONE.</h1>
+                <p class="doc-lede">
+                    История релизов ROX.ONE Terminal. Полные ноты на
+                    <a href="https://github.com/agisota/rox-one-terminal/releases" class="doc-inline-link">GitHub</a>.
+                </p>
+            </header>
 
             {releases.length === 0 && (
-                <p style="color: rgba(245,244,239,0.4)">
+                <p class="changelog-empty">
                     Releases will appear here once the first build runs against a live tag.
                 </p>
             )}
 
-            {releases.map((r) => (
-                <article class="changelog-entry">
-                    <h2>
-                        <a href={r.htmlUrl} target="_blank" rel="noreferrer">
-                            {r.name || r.tag}
-                        </a>
-                    </h2>
-                    <div class="changelog-meta">
-                        <span>{r.tag}</span>
-                        {r.publishedAt && <span> · {fmtDate(r.publishedAt)}</span>}
-                    </div>
-                    {r.bodyText && <div class="changelog-body">{r.bodyText}</div>}
-                </article>
-            ))}
+            <section class="changelog-list" aria-label="Releases">
+                {releases.map((r) => (
+                    <article class="changelog-entry">
+                        <div class="changelog-meta">
+                            <span class="changelog-tag">{r.tag}</span>
+                            {r.publishedAt && <span class="changelog-date">{fmtDate(r.publishedAt)}</span>}
+                        </div>
+                        <h2 class="changelog-title">
+                            <a href={r.htmlUrl} target="_blank" rel="noreferrer">
+                                {r.name || r.tag}
+                            </a>
+                        </h2>
+                        {r.bodyText && <div class="changelog-body">{r.bodyText}</div>}
+                    </article>
+                ))}
+            </section>
 
-            <a href="/" class="changelog-back">← на главную</a>
-        </div>
+            <footer class="doc-footer">
+                <a href="/" class="doc-back">← на главную</a>
+            </footer>
+        </main>
     </body>
 </html>

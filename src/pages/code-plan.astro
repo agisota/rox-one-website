@@ -1,0 +1,149 @@
+---
+import '../styles/global.css'
+import { NAV } from '../lib/release'
+
+/*
+ * /code-plan — pricing tiers in the spirit of OpenCode Go / OpenCode Black:
+ * a tight grid of named plans where the visual hierarchy carries the pitch.
+ * Four tiers: Open (free), Code Pro (single dev), Code Teams (orgs), and
+ * Code Enterprise (deep deploy). Copy is short on purpose — each card sells
+ * a posture, not a feature list. Detailed feature comparison can land in a
+ * follow-up when product narrative is decided.
+ *
+ * Visual rules:
+ *   - Same dark palette (#08090C bg, rgba(245,244,239,*) fg).
+ *   - One accent only (rgba(94,255,176,*)), reserved for the recommended
+ *     plan's badge + price color. No other color in the system.
+ *   - Hairline borders, generous internal padding, no fills.
+ *   - Geist Variable; price uses 'wght' 300 for restraint.
+ *
+ * No client JS. The page is statically renderable.
+ */
+const plans = [
+    {
+        name: 'Open',
+        tagline: 'Solo · OSS',
+        price: { unit: 'свободно', period: '' },
+        bullets: [
+            'Все три desktop-сборки (mac · linux · win)',
+            'Bring your own API key',
+            'Local-only sessions и storage',
+            'Сообщество в GitHub Discussions',
+        ],
+        cta: { label: 'Скачать', href: '/' },
+        recommended: false,
+    },
+    {
+        name: 'Code Pro',
+        tagline: 'Solo · subscription',
+        price: { unit: '20 $', period: '/ месяц' },
+        bullets: [
+            'Bundled credits на Claude Opus / Sonnet',
+            'Auto-update feed и signed builds',
+            'Cloud sync сессий между устройствами',
+            'Email support за 24 часа',
+        ],
+        cta: { label: 'Начать триал', href: NAV.signIn },
+        recommended: true,
+    },
+    {
+        name: 'Code Teams',
+        tagline: 'Small org',
+        price: { unit: '40 $', period: '/ seat / месяц' },
+        bullets: [
+            'Workspace с общими skill-pack и source-set',
+            'Audit log и role-based access',
+            'SSO (Google / Microsoft / SAML)',
+            'Pooled credits, billing на организацию',
+        ],
+        cta: { label: 'Создать workspace', href: NAV.signIn },
+        recommended: false,
+    },
+    {
+        name: 'Code Enterprise',
+        tagline: 'Deep deploy',
+        price: { unit: 'custom', period: '' },
+        bullets: [
+            'Self-hosted / on-prem control plane',
+            'Private model gateway · BYOK для GPU-кластера',
+            'SOC 2, HIPAA BAA, DPA',
+            'Dedicated SE, SLA, named support engineer',
+        ],
+        cta: { label: 'Связаться с продажами', href: NAV.forTeams },
+        recommended: false,
+    },
+] as const
+---
+
+<!DOCTYPE html>
+<html lang="ru">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#08090C" />
+        <title>Code Plan — ROX.ONE</title>
+        <meta
+            name="description"
+            content="Тарифы ROX.ONE: Open, Code Pro, Code Teams, Code Enterprise. От бесплатного OSS до self-hosted on-prem."
+        />
+        <link rel="canonical" href="https://rox.one/code-plan/" />
+        <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    </head>
+    <body>
+        <a href="#main" class="skip-link">К содержимому</a>
+
+        <nav class="site-nav" aria-label="Site navigation">
+            <a href={NAV.signIn} class="site-nav-link" target="_blank" rel="noreferrer">
+                <span>SIGN IN</span>
+            </a>
+            <a href={NAV.changelog} class="site-nav-link"><span>CHANGELOG</span></a>
+            <a href={NAV.codePlan} class="site-nav-link site-nav-link-current"><span>CODE PLAN</span></a>
+            <a href={NAV.forTeams} class="site-nav-link"><span>FOR TEAMS</span></a>
+        </nav>
+
+        <main id="main" class="doc-page">
+            <header class="doc-hero">
+                <p class="doc-eyebrow">CODE PLAN</p>
+                <h1 class="doc-title">Один продукт, четыре способа его поселить.</h1>
+                <p class="doc-lede">
+                    От бесплатного desktop под свой ключ до on-prem-deploy
+                    с собственным model gateway. Сколько ROX.ONE тебе нужен —
+                    столько и платишь.
+                </p>
+            </header>
+
+            <section class="plan-grid" aria-label="Pricing plans">
+                {plans.map((plan) => (
+                    <article class={`plan-card ${plan.recommended ? 'plan-card-recommended' : ''}`}>
+                        {plan.recommended && (
+                            <span class="plan-recommended-badge" aria-hidden="true">recommended</span>
+                        )}
+                        <header class="plan-header">
+                            <h2 class="plan-name">{plan.name}</h2>
+                            <p class="plan-tagline">{plan.tagline}</p>
+                        </header>
+                        <p class="plan-price">
+                            <span class="plan-price-unit">{plan.price.unit}</span>
+                            {plan.price.period && (
+                                <span class="plan-price-period">{plan.price.period}</span>
+                            )}
+                        </p>
+                        <ul class="plan-bullets">
+                            {plan.bullets.map((bullet) => (
+                                <li>{bullet}</li>
+                            ))}
+                        </ul>
+                        <a class="plan-cta" href={plan.cta.href}>
+                            {plan.cta.label} <span aria-hidden>→</span>
+                        </a>
+                    </article>
+                ))}
+            </section>
+
+            <footer class="doc-footer">
+                <a href="/" class="doc-back">← на главную</a>
+            </footer>
+        </main>
+    </body>
+</html>

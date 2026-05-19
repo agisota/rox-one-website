@@ -7,7 +7,7 @@
  * minutes. One parameter (locale) handles the only real difference:
  * the download CTA text. hreflang + locale are wired by the parent.
  */
-import { getReleaseSummary, URLS } from '../lib/release'
+import { getReleaseSummary, URLS, NAV } from '../lib/release'
 
 interface Props {
     locale: 'ru' | 'en'
@@ -38,13 +38,37 @@ const wordmarkHtml = LETTERS.map(
         }ms">${c}</span>`,
 ).join('')
 
-const { version, stars } = await getReleaseSummary()
+const { version } = await getReleaseSummary()
 
 const t = {
     ru: { skip: 'К содержимому', infoTitle: 'ROX.ONE Terminal' },
     en: { skip: 'Skip to content', infoTitle: 'ROX.ONE Terminal' },
 }[locale]
+
+// Nav copy stays English regardless of locale (per spec).
+const navItems = [
+    { label: 'SIGN IN', href: NAV.signIn, external: true },
+    { label: 'CHANGELOG', href: NAV.changelog, external: false },
+    { label: 'CODE PLAN', href: NAV.codePlan, external: false },
+    { label: 'FOR TEAMS', href: NAV.forTeams, external: false },
+] as const
 ---
+
+<!-- Top-right nav. Stays out of the splash composition until you reach
+     for it. Small caps + letter-spacing + opacity-on-hover; same vocab
+     as .dl-link / .dl-platform-label so it doesn't read as a new
+     language. Animated in last so the wordmark establishes first. -->
+<nav class="site-nav animate-fade-in" style="animation-delay: 1.6s" aria-label="Site navigation">
+    {navItems.map((item) => (
+        <a
+            href={item.href}
+            class="site-nav-link"
+            {...(item.external ? { target: '_blank', rel: 'noreferrer' } : {})}
+        >
+            <span>{item.label}</span>
+        </a>
+    ))}
+</nav>
 
 <!-- Atmospheric backdrop — pure CSS, zero JS, no FCP cost. -->
 <div aria-hidden class="atmo-base pointer-events-none absolute inset-0"></div>
@@ -105,22 +129,10 @@ const t = {
     </div>
 </div>
 
-<a
-    href="https://github.com/agisota/rox-one-terminal/releases"
-    target="_blank"
-    rel="noreferrer"
-    class="live-pill"
-    aria-label={`ROX.ONE Terminal ${version} on GitHub${stars ? `, ${stars} stars` : ''}`}
->
-    <span aria-hidden class="live-dot"></span>
-    <span>{version}</span>
-    {stars > 0 && (
-        <>
-            <span aria-hidden style="opacity: 0.4">·</span>
-            <span aria-hidden>★ {stars}</span>
-        </>
-    )}
-</a>
+<!-- The fixed bottom-right version pill was removed per the redesign
+     brief — splash composition stays cleaner without a corner badge.
+     `version` is still surfaced inside the info overlay (i / ? key)
+     and the command palette (⌘K). -->
 
 <!-- Info overlay — rendered always, toggled via [hidden] attribute by the
      keyboard module. Keeps the focus-trap reusable across locales. -->
