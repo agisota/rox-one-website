@@ -1,0 +1,11 @@
+{
+  "name": "rox.one website",
+  "install": "pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium",
+  "terminals": [
+    {
+      "name": "dev",
+      "command": "pnpm dev"
+    }
+  ],
+  "ports": [8001]
+}
